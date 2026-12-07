@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* brand — taken from the Global Teams logo */
+  --color-navy-950: #071a2c;
+  --color-navy-900: #0b2540;
+  --color-navy-800: #0f3a5f;
+  --color-navy-700: #154a75;
+  --color-brand-50: #ebf8fc;
+  --color-brand-100: #cfeef7;
+  --color-brand-200: #a3def0;
+  --color-brand-300: #6cc8e3;
+  --color-brand-400: #34aed1;
+  --color-brand-500: #1593b8;
+  --color-brand-600: #0f7799;
+  --color-brand-700: #0f5f7c;
+
+  --color-canvas: #f4f7fb;
+  --color-line: #e3e8ef;
+  --color-line-strong: #d3dae4;
+  --color-ink: #0f1d2e;
+  --color-ink-2: #4b5768;
+  --color-ink-3: #8592a3;
+  --color-hover: #f1f4f8;
+  --color-selected: #ebf8fc;
+
+  --shadow-soft: 0 1px 2px rgb(15 42 74 / 0.04), 0 2px 8px rgb(15 42 74 / 0.05);
+  --shadow-lift: 0 4px 10px rgb(15 42 74 / 0.06), 0 14px 32px rgb(15 42 74 / 0.10);
+  --shadow-float: 0 24px 60px -12px rgb(7 26 44 / 0.35);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-pop: 0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.16);
+  --shadow-modal: 0 0 0 1px rgb(0 0 0 / 0.05), 0 24px 64px -16px rgb(0 0 0 / 0.28);
+
+  --animate-in: enter 0.14s ease-out both;
+  --animate-slide: slide 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes enter { from { opacity: 0; transform: translateY(-2px) scale(0.99); } to { opacity: 1; transform: none; } }
+  @keyframes slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  body { @apply bg-canvas text-[14px] text-ink font-sans; }
+  h1, h2, h3, h4 { @apply font-display font-bold tracking-[-0.01em] text-navy-900; }
+  ::selection { background: var(--color-brand-100); }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 1px; border-radius: 4px; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .surface { @apply rounded-2xl border border-line bg-white shadow-soft; }
+  .input {
+    @apply h-10 w-full rounded-xl border border-line-strong bg-white px-3 text-[14px] text-ink outline-none transition
+      placeholder:text-ink-3 hover:border-[#c2cbd7] focus:border-brand-400 focus:ring-4 focus:ring-brand-100
+      disabled:cursor-not-allowed disabled:bg-canvas;
+  }
+  textarea.input { @apply h-auto py-2 leading-relaxed; }
+  .label { @apply mb-1.5 block text-[11px] font-semibold tracking-wider text-ink-3 uppercase; }
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
+  /* used by the dashboard */
+  .panel { @apply rounded-2xl border border-slate-200/70 bg-white shadow-soft; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}

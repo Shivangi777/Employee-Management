@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.env*.local
+.env
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# contain staff bank/ID data or passwords — never commit
+supabase/seed_staff.sql
+supabase/create_logins.sql
+supabase/setup_all.sql
