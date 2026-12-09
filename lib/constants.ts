@@ -19,6 +19,22 @@ export const LEAVE_STATUS_META: Record<LeaveStatus, { label: string; cls: string
   cancelled: { label: 'Cancelled', cls: 'bg-slate-100 text-slate-600 ring-slate-500/20' },
 };
 
-export const RELATIONS = ['Mother', 'Father', 'Sister', 'Brother', 'Spouse', 'Cousin', 'Uncle', 'Aunt', 'Elder father', 'Thulomamu', 'Friend', 'Other'];
+export const CLAIM_KINDS: { value: string; label: string }[] = [
+  { value: 'subscription', label: 'Subscription' },
+  { value: 'software', label: 'Software / tools' },
+  { value: 'training', label: 'Training / course' },
+  { value: 'travel', label: 'Travel' },
+  { value: 'equipment', label: 'Equipment' },
+  { value: 'other', label: 'Other' },
+];
+export const BILLING_CYCLES: { value: string; label: string }[] = [
+  { value: 'one_time', label: 'One-time' },
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'quarterly', label: 'Quarterly' },
+  { value: 'yearly', label: 'Yearly' },
+];
+export const CURRENCIES = ['NPR', 'USD', 'INR', 'EUR', 'GBP'];
+
+export const RELATIONS =['Mother', 'Father', 'Sister', 'Brother', 'Spouse', 'Cousin', 'Uncle', 'Aunt', 'Elder father', 'Thulomamu', 'Friend', 'Other'];
 
 export const AVATAR_COLORS = ['#1593b8', '#0f3a5f', '#7c5cff', '#14b8a6', '#f59e0b', '#ec4899', '#64748b', '#f97316', '#16a34a', '#db2777', '#0ea5e9', '#a855f7'];

@@ -5,8 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Activity, Bell, BriefcaseBusiness, CalendarDays, CalendarOff, CheckCheck, ChevronDown, CornerDownLeft, GraduationCap, KeyRound, LayoutDashboard,
-  LogOut, Megaphone, Menu as MenuIcon, Plus, Search, Settings, UserRound, Users, Wallet, X,
+  Activity, Bell, BriefcaseBusiness, CalendarCheck, CalendarDays, CalendarOff, CheckCheck, ChevronDown, CornerDownLeft, FileText, GraduationCap, KeyRound,
+  LayoutDashboard, LogOut, Megaphone, Menu as MenuIcon, Plus, Receipt, Search, Settings, UserRound, Users, Wallet, X,
 } from 'lucide-react';
 import { useHr } from './hr-provider';
 import { Avatar, Button, CategoryBadge, IconButton, Kbd, Menu, Popover, modKey } from './ui';
@@ -43,6 +43,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { href: '/payroll', label: 'Payroll', icon: Wallet },
       { href: '/holidays', label: 'Holidays', icon: CalendarDays },
     ] },
+    { title: 'Work', items: [
+      { href: '/attendance', label: 'Attendance', icon: CalendarCheck },
+      { href: '/reports', label: 'Weekly reports', icon: FileText },
+      { href: '/billing', label: 'Billing', icon: Receipt },
+    ] },
     { title: 'Workspace', items: [
       { href: '/notices', label: 'Notices', icon: Megaphone },
       { href: '/accounts', label: 'Logins', icon: KeyRound },
@@ -54,6 +59,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
       { href: '/profile', label: 'My profile', icon: UserRound },
       { href: '/leave', label: 'My leave', icon: CalendarOff },
+      { href: '/attendance', label: 'Attendance', icon: CalendarCheck },
+      { href: '/reports', label: 'Weekly report', icon: FileText },
+      { href: '/billing', label: 'Billing', icon: Receipt },
       { href: '/holidays', label: 'Holidays', icon: CalendarDays },
       { href: '/notices', label: 'Notices', icon: Megaphone },
     ] },
@@ -266,6 +274,9 @@ function CommandPalette({ onAdd }: { onAdd: (c: Category) => void }) {
       { id: 'g-int', group: 'Go to', label: 'AI Interns', icon: <GraduationCap className="h-4 w-4" />, run: go('/interns') },
       { id: 'g-leave', group: 'Go to', label: 'Leave', icon: <CalendarOff className="h-4 w-4" />, run: go('/leave') },
       { id: 'g-pay', group: 'Go to', label: 'Payroll', icon: <Wallet className="h-4 w-4" />, run: go('/payroll') },
+      { id: 'g-att', group: 'Go to', label: 'Attendance', icon: <CalendarCheck className="h-4 w-4" />, run: go('/attendance') },
+      { id: 'g-rep', group: 'Go to', label: 'Weekly reports', icon: <FileText className="h-4 w-4" />, run: go('/reports') },
+      { id: 'g-bill', group: 'Go to', label: 'Billing', icon: <Receipt className="h-4 w-4" />, run: go('/billing') },
       { id: 'g-hol', group: 'Go to', label: 'Holidays', icon: <CalendarDays className="h-4 w-4" />, run: go('/holidays') },
       { id: 'g-acc', group: 'Go to', label: 'Logins', icon: <KeyRound className="h-4 w-4" />, run: go('/accounts') },
       { id: 'g-users', group: 'Go to', label: 'Notices', icon: <Users className="h-4 w-4" />, run: go('/notices') },

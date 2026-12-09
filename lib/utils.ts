@@ -110,6 +110,46 @@ export function rangeLabel(a: string, b: string) {
   return `${A.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) })} – ${fmtDate(b)}`;
 }
 
+/* ---------- company time (Nepal) ---------- */
+export const COMPANY_TZ = 'Asia/Kathmandu';
+/** Today's date in Nepal, as YYYY-MM-DD — the same day the server uses for attendance. */
+export function companyToday() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: COMPANY_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+export function addDays(s: string, n: number) {
+  const d = parseDate(s); d.setDate(d.getDate() + n); return iso(d);
+}
+/** Monday of the week that contains the given date. */
+export function weekStartOf(s: string) {
+  const d = parseDate(s);
+  return addDays(s, -((d.getDay() + 6) % 7));
+}
+export function fmtTime(d?: string | null) {
+  return d ? new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: COMPANY_TZ }) : '';
+}
+export function fmtWeek(monday: string) {
+  const end = addDays(monday, 6);
+  return rangeLabel(monday, end);
+}
+/** Hours between two timestamps, e.g. 7.42 */
+export function hoursBetween(a?: string | null, b?: string | null) {
+  if (!a || !b) return 0;
+  return Math.max(0, (new Date(b).getTime() - new Date(a).getTime()) / 3600000);
+}
+/** 7.42 → "7h 25m" */
+export function fmtHours(h: number) {
+  if (!h) return '0h';
+  const mins = Math.round(h * 60);
+  const hh = Math.floor(mins / 60), mm = mins % 60;
+  return [hh && `${hh}h`, mm && `${mm}m`].filter(Boolean).join(' ') || '0h';
+}
+export function fmtBytes(n?: number | null) {
+  if (n == null) return '';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
 /* ---------- CSV ---------- */
 /** textCols: columns of long digit strings (account / PAN numbers) that Excel must keep as text, leading zeros included */
 export function downloadCsv(filename: string, rows: (string | number | null | undefined)[][], textCols: number[] = []) {

@@ -12,6 +12,12 @@ so nothing in the tracker is touched.
    That one file = `schema.sql` + `seed_staff.sql` (all 31 people from the sheet) + `create_logins.sql` (admin + shivangi).
 2. Supabase → **Authentication → Sign In / Providers** → turn **off** "Allow new users to sign up".
 
+### Already running the portal? Add attendance, weekly reports and billing
+
+Run **`supabase/migrations/002_attendance_reports_billing.sql`** in the SQL Editor (New query → Run).
+It only adds tables, policies and a private file bucket (`portal-files`, 15 MB per file). It does **not**
+drop anything, so existing data is safe. Run it once.
+
 ⚠ `setup_all.sql`, `seed_staff.sql` and `create_logins.sql` contain bank/ID numbers and passwords.
 They are in `.gitignore` — never commit them. Running `schema.sql` again **erases** portal data.
 
@@ -41,6 +47,9 @@ Local: copy these into `.env.local`, then `npm install` and `npm run dev`.
 | Person page | Contact, identity & bank (masked), employment (AD + BS), client placement, history, leave, login | "My profile" (read-only + update own contact) |
 | Leave | Review queue, approve / reject with note, calendar, add leave for anyone, export | Apply, cancel, balances, history |
 | Payroll | Monthly bank sheet, totals by bank, unpaid-leave estimate, export (keeps leading zeros) | — |
+| Attendance | Team view for today, calendar, monthly report (summary + detailed CSV) | Check in / check out, own calendar, month CSV |
+| Weekly reports | Week-by-week list, who has **not** submitted, copy missing names, week CSV | Write, upload any file type, or both; last 12 weeks |
+| Billing | Review claims (awaiting / all), open receipts, mark reviewed, CSV | Submit subscriptions / invoices with the receipt (any format) |
 | Holidays · Notices | Manage | View |
 | Logins · Activity · Settings | Manage logins, full audit trail, leave types | — |
 
@@ -53,3 +62,6 @@ Local: copy these into `.env.local`, then `npm install` and `npm run dev`.
 - Leave days are recalculated in the database (Mon–Fri minus holidays); employees can't approve their own leave.
 - Strict CSP with nonces, HSTS, no-index, no caching of pages, 30-minute idle sign-out.
 - Audit log records who changed which fields — never the bank/ID values themselves.
+- Attendance check-ins are recorded by the server (Asia/Kathmandu date); staff can't set their own times.
+- Uploaded receipts and reports sit in a private bucket. Each file lives under the owner's employee ID, and
+  files are only opened through short-lived download links.

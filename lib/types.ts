@@ -90,3 +90,48 @@ export interface Holiday { id: string; date: string; name: string }
 export interface Notice { id: string; title: string; body: string; pinned: boolean; created_by: string | null; created_at: string }
 export interface Notification { id: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string }
 export interface AuditRow { id: number; actor_name: string | null; action: string; entity: string; entity_id: string | null; summary: string; fields: string[] | null; created_at: string }
+
+export interface Attendance {
+  id: string;
+  employee_id: string;
+  work_date: string;            // YYYY-MM-DD in Asia/Kathmandu
+  check_in: string;             // timestamptz
+  check_out: string | null;     // null = still checked in
+  note: string | null;
+}
+
+export interface WeeklyReport {
+  id: string;
+  employee_id: string;
+  week_start: string;           // the Monday, YYYY-MM-DD
+  body: string;
+  file_path: string | null;
+  file_name: string | null;
+  file_type: string | null;
+  file_size: number | null;
+  submitted_at: string;
+  updated_at: string;
+}
+
+export type ClaimKind = 'subscription' | 'software' | 'training' | 'travel' | 'equipment' | 'other';
+export type BillingCycle = 'one_time' | 'monthly' | 'quarterly' | 'yearly';
+export interface BillingClaim {
+  id: string;
+  employee_id: string;
+  title: string;
+  vendor: string | null;
+  kind: ClaimKind;
+  amount: number;
+  currency: string;
+  billing_cycle: BillingCycle;
+  purchased_on: string;
+  note: string | null;
+  file_path: string;
+  file_name: string;
+  file_type: string | null;
+  file_size: number | null;
+  status: 'submitted' | 'reviewed';
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
