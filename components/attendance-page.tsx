@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, ChevronLeft, ChevronRight, Clock, Download, LogIn, LogOut, Pause, Pencil, Play, Plus, Trash2, UserX } from 'lucide-react';
+import { CalendarCheck, ChevronLeft, ChevronRight, Clock, Download, LogIn, LogOut, Pause, Pencil, Play, Plus, StickyNote, Trash2, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import { useHr } from './hr-provider';
 import { Avatar, Button, EmptyState, IconButton, Modal, Skeleton, Tag } from './ui';
@@ -180,7 +180,7 @@ function MyAttendance({ employee }: { employee: Employee }) {
 
       {loading ? <Skeleton className="h-96" /> : view === 'calendar'
         ? <AttendanceCalendar month={month} records={records} employeeId={employee.id} />
-        : <DayTable rows={rows} />}
+        : <DayTable rows={rows} breaks={breaks} />}
     </div>
   );
 }
@@ -197,6 +197,7 @@ function AdminAttendance() {
   const [month, setMonth] = useState(currentMonth);
   const [who, setWho] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ employeeId?: string; date: string; rec?: Attendance } | null>(null);
+  const [viewing, setViewing] = useState<Attendance | null>(null);
   const { first, last } = monthBounds(month);
   const { records, todayRows, breaks, loading, reload } = useAttendance(first, last, today);
 
@@ -275,8 +276,9 @@ function AdminAttendance() {
                 {todayList.map(({ e, rec, openEarlier, status }) => {
                   const hours = rec ? Math.max(0, hoursBetween(rec.check_in, rec.check_out ?? new Date(now).toISOString()) - breakHours(breaks, rec.id, new Date(now).toISOString())) : 0;
                   const onBreak = rec ? isOnBreak(breaks, rec.id) : false;
+                  const hasNotes = !!rec && (!!rec.note || breaks.some(b => b.attendance_id === rec.id && b.note));
                   return (
-                    <tr key={e.id} className="hover:bg-surface-2">
+                    <tr key={e.id} onClick={() => rec && setViewing(rec)} className={cn('hover:bg-surface-2', rec && 'cursor-pointer')}>
                       <td className="py-2.5 pl-5">
                         <Link href={`/people/${e.id}`} className="flex items-center gap-2.5">
                           <Avatar name={e.full_name} size={28} />
@@ -288,7 +290,8 @@ function AdminAttendance() {
                       <td className="px-3 py-2.5 tabular text-ink-2">{rec?.check_out ? fmtTime(rec.check_out) : <span className="text-ink-3">{rec ? 'Still in' : '—'}</span>}</td>
                       <td className="px-3 py-2.5 text-right tabular text-ink-2">{rec ? fmtHours(hours) : '—'}</td>
                       <td className="py-2.5 pr-5 pl-3">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-2" onClick={ev => ev.stopPropagation()}>
+                          {hasNotes && <StickyNote className="h-3.5 w-3.5 text-brand-600" />}
                           {onBreak && <Tag className="h-6 bg-amber-50 px-2 text-[12px] text-amber-700">On break</Tag>}
                           <StatusChip status={status} />
                           <IconButton aria-label={`Set times for ${e.full_name}`} onClick={() => setEditing({ employeeId: e.id, date: today, rec })}><Pencil className="h-3.5 w-3.5" /></IconButton>
@@ -330,6 +333,7 @@ function AdminAttendance() {
         </div>
       )}
       {editing && <TimeEditor initial={editing} onSaved={reload} onClose={() => setEditing(null)} />}
+      {viewing && <DayDetail record={viewing} breaks={breaks.filter(b => b.attendance_id === viewing.id)} onClose={() => setViewing(null)} />}
     </div>
   );
 }
@@ -455,31 +459,72 @@ function monthLabel(month: Date) {
   return month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
-function DayTable({ rows }: { rows: DayRow[] }) {
+function DayTable({ rows, breaks = [] }: { rows: DayRow[]; breaks?: AttendanceBreak[] }) {
   const hr = useHr();
+  const [open, setOpen] = useState<DayRow | null>(null);
   const list = [...rows].reverse();
+  const hasNotes = (r: DayRow) => !!r.record && (!!r.record.note || breaks.some(b => b.attendance_id === r.record!.id && b.note));
   return (
     <div className="surface overflow-hidden">
       <div className="thin-scroll overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-[13.5px]">
           <thead className="border-b border-line bg-surface-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
-            <tr><th className="py-3 pl-5">Date</th><th className="px-3 py-3">Check in</th><th className="px-3 py-3">Check out</th><th className="px-3 py-3 text-right">Hours</th><th className="py-3 pr-5 pl-3">Status</th></tr>
+            <tr><th className="py-3 pl-5">Date</th><th className="px-3 py-3">Check in</th><th className="px-3 py-3">Check out</th><th className="px-3 py-3 text-right">Hours</th><th className="px-3 py-3">Status</th><th className="py-3 pr-5 pl-3" /></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {list.map(r => (
-              <tr key={r.date} className={cn('hover:bg-surface-2', (r.status === 'off') && 'text-ink-3')}>
+              <tr key={r.date} onClick={() => r.record && setOpen(r)} className={cn('hover:bg-surface-2', (r.status === 'off') && 'text-ink-3', r.record && 'cursor-pointer')}>
                 <td className="py-2.5 pl-5"><span className="font-medium text-ink">{parseDate(r.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
                   {hr.holidaySet.has(r.date) && <span className="ml-2 text-[12px] text-rose-700">{hr.db.holidays.find(h => h.date === r.date)?.name}</span>}</td>
                 <td className="px-3 py-2.5 tabular">{r.record ? fmtTime(r.record.check_in) : '—'}</td>
                 <td className="px-3 py-2.5 tabular">{r.record?.check_out ? fmtTime(r.record.check_out) : r.record ? 'Still in' : '—'}</td>
                 <td className="px-3 py-2.5 text-right tabular">{r.hours ? fmtHours(r.hours) : '—'}</td>
-                <td className="py-2.5 pr-5 pl-3"><Tag className={cn('h-6 px-2 text-[12px]', DAY_META[r.status].cls)}>{DAY_META[r.status].label}</Tag></td>
+                <td className="px-3 py-2.5"><Tag className={cn('h-6 px-2 text-[12px]', DAY_META[r.status].cls)}>{DAY_META[r.status].label}</Tag></td>
+                <td className="py-2.5 pr-5 pl-3 text-right">{hasNotes(r) && <StickyNote className="ml-auto h-3.5 w-3.5 text-brand-600" />}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {open?.record && <DayDetail record={open.record} breaks={breaks.filter(b => b.attendance_id === open.record!.id)} onClose={() => setOpen(null)} />}
     </div>
+  );
+}
+
+/** Full timing for one day: check-in/out, each break, and every note — nothing is hidden. */
+function DayDetail({ record, breaks, onClose }: { record: Attendance; breaks: AttendanceBreak[]; onClose: () => void }) {
+  return (
+    <Modal title={parseDate(record.work_date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} onClose={onClose} width={480}
+      footer={<Button onClick={onClose}>Close</Button>}>
+      <ul className="space-y-3">
+        <li className="flex items-start gap-3">
+          <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[13.5px] font-semibold text-ink">Checked in · {fmtTime(record.check_in)}</div>
+            {record.note && <div className="mt-0.5 text-[12.5px] text-ink-2">“{record.note}”</div>}
+          </div>
+        </li>
+        {breaks.map(b => (
+          <li key={b.id} className="flex items-start gap-3">
+            <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[13.5px] font-semibold text-ink">Paused · {fmtTime(b.break_start)}{b.break_end ? ` – ${fmtTime(b.break_end)}` : ' (ongoing)'}</div>
+              {b.note && <div className="mt-0.5 text-[12.5px] text-ink-2">“{b.note}”</div>}
+            </div>
+          </li>
+        ))}
+        {record.check_out ? (
+          <li className="flex items-start gap-3">
+            <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[13.5px] font-semibold text-ink">Checked out · {fmtTime(record.check_out)}</div>
+            </div>
+          </li>
+        ) : (
+          <li className="flex items-start gap-3"><span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-line-hover" /><div className="text-[13.5px] text-ink-3">Still checked in</div></li>
+        )}
+      </ul>
+    </Modal>
   );
 }
 
