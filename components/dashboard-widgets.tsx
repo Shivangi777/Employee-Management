@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Coffee, FileText, LogIn, LogOut, Paperclip, Pencil, Play, Plus, Timer } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Coffee, FileText, LogIn, LogOut, Paperclip, Pause, Pencil, Play, Plus, Timer } from 'lucide-react';
 import { toast } from 'sonner';
 import { useHr } from './hr-provider';
 import { Avatar, Button, Modal, Ring, Skeleton } from './ui';
@@ -38,7 +38,8 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [breakNote, setBreakNote] = useState('');
-  const [breakModal, setBreakModal] = useState<'start' | 'end' | null>(null);
+  const [pauseModal, setPauseModal] = useState(false);
+  const [resuming, setResuming] = useState(false);
   const now = useTick();
 
   const load = useCallback(async () => {
@@ -81,13 +82,21 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
     toast.success(kind === 'check_in' ? 'Checked in — have a great day!' : 'Checked out — thanks for today!');
     load();
   };
-  const saveBreak = async () => {
+  const savePause = async () => {
     setBusy(true);
-    const { error } = await sb.rpc(breakModal === 'start' ? 'start_break' : 'end_break', { p_note: breakNote.trim() || null });
+    const { error } = await sb.rpc('start_break', { p_note: breakNote.trim() || null });
     setBusy(false);
     if (error) return toast.error(clean(error.message));
-    toast.success(breakModal === 'start' ? 'Break started' : 'Welcome back!');
-    setBreakNote(''); setBreakModal(null);
+    toast.success('Paused');
+    setBreakNote(''); setPauseModal(false);
+    load();
+  };
+  const resume = async () => {
+    setResuming(true);
+    const { error } = await sb.rpc('end_break', { p_note: null });
+    setResuming(false);
+    if (error) return toast.error(clean(error.message));
+    toast.success('Welcome back!');
     load();
   };
 
@@ -147,10 +156,10 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
             <div className="flex flex-wrap gap-2">
               {state === 'out' && <button disabled={busy} onClick={() => act('check_in')} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-navy-800 px-6 text-[15px] font-semibold text-white shadow-lift transition hover:bg-navy-900 disabled:opacity-60"><LogIn className="h-5 w-5" />Clock in</button>}
               {(state === 'in' || state === 'break') && (
-                <button disabled={busy} onClick={() => setBreakModal(state === 'in' ? 'start' : 'end')}
+                <button disabled={busy || resuming} onClick={() => state === 'break' ? resume() : setPauseModal(true)}
                   className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-[14px] font-semibold shadow-xs transition disabled:opacity-60',
                     state === 'break' ? 'bg-amber-500 text-white hover:bg-amber-600' : 'border border-line-strong bg-paper text-ink hover:bg-hover')}>
-                  {state === 'break' ? <><Play className="h-4 w-4" />Resume</> : <><Coffee className="h-4 w-4" />Start break</>}
+                  {state === 'break' ? <><Play className="h-4 w-4" />Resume</> : <><Pause className="h-4 w-4" />Pause</>}
                 </button>
               )}
               {(state === 'in' || state === 'break') && <button disabled={busy} onClick={() => act('check_out')} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#dc2626] px-6 text-[15px] font-semibold text-white shadow-lift transition hover:bg-[#b91c1c] disabled:opacity-60"><LogOut className="h-5 w-5" />Clock out</button>}
@@ -207,12 +216,12 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
       </section>
 
       {editing && <ReportEditor employeeId={employee.id} weekStart={monday} existing={report ?? undefined} onSaved={load} onClose={() => setEditing(false)} />}
-      {breakModal && (
-        <Modal title={breakModal === 'start' ? 'Start a break' : 'End break'} subtitle={breakModal === 'start' ? 'e.g. lunch — your worked time is paused while on break' : 'Resume your working time'} onClose={() => setBreakModal(null)} width={420}
-          footer={<><Button onClick={() => setBreakModal(null)}>Cancel</Button><Button variant="primary" onClick={saveBreak} disabled={busy}>{busy ? 'Saving…' : breakModal === 'start' ? 'Start break' : 'Resume work'}</Button></>}>
+      {pauseModal && (
+        <Modal title="Pause" subtitle="e.g. lunch — your worked time is paused while on break" onClose={() => setPauseModal(false)} width={420}
+          footer={<><Button onClick={() => setPauseModal(false)}>Cancel</Button><Button variant="primary" onClick={savePause} disabled={busy}>{busy ? 'Saving…' : 'Pause'}</Button></>}>
           <div>
             <label htmlFor="dash-break-note" className="label">Note (optional)</label>
-            <input id="dash-break-note" autoFocus value={breakNote} maxLength={300} onChange={e => setBreakNote(e.target.value)} className="input" placeholder={breakModal === 'start' ? 'e.g. Lunch' : 'e.g. Back from lunch'} />
+            <input id="dash-break-note" autoFocus value={breakNote} maxLength={300} onChange={e => setBreakNote(e.target.value)} className="input" placeholder="e.g. Lunch" />
           </div>
         </Modal>
       )}

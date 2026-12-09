@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, ChevronLeft, ChevronRight, Clock, Coffee, Download, LogIn, LogOut, Pencil, Play, Plus, Trash2, UserX } from 'lucide-react';
+import { CalendarCheck, ChevronLeft, ChevronRight, Clock, Download, LogIn, LogOut, Pause, Pencil, Play, Plus, Trash2, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import { useHr } from './hr-provider';
 import { Avatar, Button, EmptyState, IconButton, Modal, Skeleton, Tag } from './ui';
@@ -77,7 +77,8 @@ function MyAttendance({ employee }: { employee: Employee }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [manual, setManual] = useState(false);
-  const [breakModal, setBreakModal] = useState<'start' | 'end' | null>(null);
+  const [pauseModal, setPauseModal] = useState(false);
+  const [resuming, setResuming] = useState(false);
   const { first, last } = monthBounds(month);
   const { records, todayRows, breaks, loading, reload } = useAttendance(first, last, today);
 
@@ -99,6 +100,14 @@ function MyAttendance({ employee }: { employee: Employee }) {
     reload();
   };
   const netHours = (rec: Attendance) => Math.max(0, hoursBetween(rec.check_in, rec.check_out ?? new Date(now).toISOString()) - breakHours(breaks, rec.id, new Date(now).toISOString()));
+  const resume = async () => {
+    setResuming(true);
+    const { error } = await sb.rpc('end_break', { p_note: null });
+    setResuming(false);
+    if (error) { toast.error(error.message.replace(/^.*?ERROR:\s*/, '')); return; }
+    toast.success('Welcome back!');
+    reload();
+  };
 
   const exportMine = () => downloadCsv(`my-attendance-${first.slice(0, 7)}.csv`, [
     ['Date (AD)', 'Date (BS)', 'Day', 'Check in', 'Check out', 'Hours', 'Status', 'Note'],
@@ -135,8 +144,8 @@ function MyAttendance({ employee }: { employee: Employee }) {
           {!done && (
             <div className="flex flex-wrap items-center gap-2">
               {openRec && (onBreak
-                ? <Button disabled={busy || loading} onClick={() => setBreakModal('end')} className="border-brand-300 text-brand-700"><Play className="h-4 w-4" />Resume</Button>
-                : <Button disabled={busy || loading} onClick={() => setBreakModal('start')}><Coffee className="h-4 w-4" />Start break</Button>)}
+                ? <Button disabled={busy || loading || resuming} onClick={() => resume()} className="border-brand-300 text-brand-700"><Play className="h-4 w-4" />Resume</Button>
+                : <Button disabled={busy || loading} onClick={() => setPauseModal(true)}><Pause className="h-4 w-4" />Pause</Button>)}
               {openRec
                 ? <Button variant="primary" disabled={busy || loading} onClick={() => act('check_out')}><LogOut className="h-4 w-4" />Check out</Button>
                 : <Button variant="primary" disabled={busy || loading} onClick={() => act('check_in')}><LogIn className="h-4 w-4" />Check in</Button>}
@@ -167,7 +176,7 @@ function MyAttendance({ employee }: { employee: Employee }) {
       </div>
 
       {manual && <ManualTimeModal onSaved={reload} onClose={() => setManual(false)} />}
-      {breakModal && <BreakModal kind={breakModal} onSaved={reload} onClose={() => setBreakModal(null)} />}
+      {pauseModal && <PauseModal onSaved={reload} onClose={() => setPauseModal(false)} />}
 
       {loading ? <Skeleton className="h-96" /> : view === 'calendar'
         ? <AttendanceCalendar month={month} records={records} employeeId={employee.id} />
@@ -615,26 +624,27 @@ function ManualTimeModal({ onSaved, onClose }: { onSaved: () => void; onClose: (
   );
 }
 
-/* =============================== break (pause/resume) =============================== */
-function BreakModal({ kind, onSaved, onClose }: { kind: 'start' | 'end'; onSaved: () => void; onClose: () => void }) {
+/* =============================== pause (break) =============================== */
+/** Pausing (e.g. lunch) asks for an optional note. Resuming is a single click — no modal. */
+function PauseModal({ onSaved, onClose }: { onSaved: () => void; onClose: () => void }) {
   const sb = getSupabase();
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const save = async () => {
     setSaving(true);
-    const { error } = await sb.rpc(kind === 'start' ? 'start_break' : 'end_break', { p_note: note.trim() || null });
+    const { error } = await sb.rpc('start_break', { p_note: note.trim() || null });
     setSaving(false);
     if (error) { toast.error(error.message.replace(/^.*?ERROR:\s*/, '')); return; }
-    toast.success(kind === 'start' ? 'Break started' : 'Welcome back!');
+    toast.success('Paused');
     onSaved();
     onClose();
   };
   return (
-    <Modal title={kind === 'start' ? 'Start a break' : 'End break'} subtitle={kind === 'start' ? 'e.g. lunch — the clock keeps your worked time separate' : 'Resume your working time'} onClose={onClose} width={420}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : kind === 'start' ? 'Start break' : 'Resume work'}</Button></>}>
+    <Modal title="Pause" subtitle="e.g. lunch — the clock keeps your worked time separate" onClose={onClose} width={420}
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Pause'}</Button></>}>
       <div>
         <label htmlFor="break-note" className="label">Note (optional)</label>
-        <input id="break-note" autoFocus value={note} maxLength={300} onChange={e => setNote(e.target.value)} className="input" placeholder={kind === 'start' ? 'e.g. Lunch' : 'e.g. Back from lunch'} />
+        <input id="break-note" autoFocus value={note} maxLength={300} onChange={e => setNote(e.target.value)} className="input" placeholder="e.g. Lunch" />
       </div>
     </Modal>
   );
