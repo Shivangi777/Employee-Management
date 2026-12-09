@@ -27,6 +27,7 @@ const stopwatch = (ms: number) => {
 /* =============================== staff =============================== */
 /** Big clock-in card + this week's hours + weekly report status, side by side. */
 export function MyWorkPanel({ employee }: { employee: Employee }) {
+  const hr = useHr();
   const sb = getSupabase();
   const today = companyToday();
   const monday = weekStartOf(today);
@@ -71,7 +72,31 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
   if (loading) return <div className="grid gap-5 lg:grid-cols-3"><Skeleton className="h-[260px] rounded-2xl lg:col-span-2" /><Skeleton className="h-[260px] rounded-2xl" /></div>;
 
   const state = open ? 'in' : done ? 'done' : 'out';
+  const dow = parseDate(today).getDay();                 // 0 Sun … 6 Sat
+  const weekEnd = dow === 5 || dow === 6 || dow === 0;   // Friday → Sunday
+  const workday = !isWeekend(today) && !hr.holidaySet.has(today);
+  const showClockNudge = state === 'out' && workday;
+  const showReportNudge = weekEnd && !report;
   return (
+    <div className="space-y-4">
+    {(showClockNudge || showReportNudge) && (
+      <div className="grid gap-3 md:grid-cols-2">
+        {showClockNudge && (
+          <div className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-xs"><Clock className="h-4 w-4" /></span>
+            <div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold text-navy-900">You haven’t clocked in today</div><div className="text-[12px] text-ink-3">Clock in when you start work.</div></div>
+            <Button size="sm" variant="primary" disabled={busy} onClick={() => act('check_in')}><LogIn className="h-3.5 w-3.5" />Clock in</Button>
+          </div>
+        )}
+        {showReportNudge && (
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-amber-700 shadow-xs"><FileText className="h-4 w-4" /></span>
+            <div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold text-amber-900">End of the week — weekly report due</div><div className="text-[12px] text-amber-800/80">{fmtWeek(monday)} · write it or upload a file.</div></div>
+            <Button size="sm" variant="primary" onClick={() => setEditing(true)}><Plus className="h-3.5 w-3.5" />Submit</Button>
+          </div>
+        )}
+      </div>
+    )}
     <div className="grid gap-5 lg:grid-cols-3">
       <section className="surface overflow-hidden lg:col-span-2">
         <div className="grid sm:grid-cols-[1.1fr_1fr]">
@@ -130,7 +155,7 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
       <section className="surface flex flex-col p-6">
         <div className="flex items-center gap-3">
           <span className={cn('grid h-10 w-10 place-items-center rounded-xl', report ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700')}><FileText className="h-5 w-5" /></span>
-          <div className="min-w-0 flex-1"><h3 className="text-[15px]">Weekly report</h3><p className="text-[12px] text-ink-3">{fmtWeek(monday)}</p></div>
+          <div className="min-w-0 flex-1"><h3 className="text-[15px]">Weekly report</h3><p className="text-[12px] text-ink-3">{fmtWeek(monday)} · due by Sunday</p></div>
         </div>
         <div className="mt-4 flex-1">
           {report ? (
@@ -151,6 +176,7 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
       </section>
 
       {editing && <ReportEditor employeeId={employee.id} weekStart={monday} existing={report ?? undefined} onSaved={load} onClose={() => setEditing(false)} />}
+    </div>
     </div>
   );
 }
