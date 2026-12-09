@@ -32,7 +32,7 @@ export function AttachmentField({ label, file, onFile, existing, onRemoveExistin
         onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
       {shown ? (
         <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-3.5 py-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand-700 shadow-xs"><Paperclip className="h-4 w-4" /></span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-paper text-brand-700 shadow-xs"><Paperclip className="h-4 w-4" /></span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13.5px] font-medium text-ink">{shown.name}</span>
             <span className="text-[12px] text-ink-3">{file ? 'New file' : 'Saved'}{shown.size ? ` · ${fmtBytes(shown.size)}` : ''}</span>
@@ -46,7 +46,7 @@ export function AttachmentField({ label, file, onFile, existing, onRemoveExistin
           onDragLeave={() => setOver(false)}
           onDrop={e => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}
           className={cn('flex w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center transition',
-            over ? 'border-brand-400 bg-brand-50' : 'border-line-strong bg-white hover:bg-hover')}>
+            over ? 'border-brand-400 bg-brand-50' : 'border-line-strong bg-paper hover:bg-hover')}>
           <FileUp className="h-5 w-5 text-ink-3" />
           <span className="text-[13.5px] font-medium text-ink">Drop a file here or <span className="text-brand-700 underline underline-offset-2">browse</span></span>
           <span className="text-[12px] text-ink-3">{hint ?? `Any format · up to ${MAX_FILE_MB} MB`}</span>

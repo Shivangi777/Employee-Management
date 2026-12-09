@@ -91,7 +91,7 @@ function AdminDashboard() {
                   <li key={l.id} className="flex items-center gap-3 px-5 py-3">
                     <Avatar name={e?.full_name} size={34} />
                     <Link href={`/leave?id=${l.id}`} className="min-w-0 flex-1">
-                      <div className="truncate text-[13.5px] font-semibold text-navy-900">{e?.full_name}</div>
+                      <div className="truncate text-[13.5px] font-semibold text-ink">{e?.full_name}</div>
                       <div className="truncate text-[12.5px] text-ink-3"><span style={{ color: t?.color }}>●</span> {t?.name} · {rangeLabel(l.start_date, l.end_date)} · {l.days}d · “{l.reason}”</div>
                     </Link>
                     <Button size="sm" variant="primary" onClick={async () => { if ((await hr.reviewLeave(l.id, 'approved', '')).ok) toast.success('Approved'); }}><Check className="h-3.5 w-3.5" />Approve</Button>
@@ -145,10 +145,10 @@ function TwoWeeks() {
             const s = iso(d), weekend = d.getDay() === 0 || d.getDay() === 6;
             const off = leaves.filter(l => l.start_date <= s && l.end_date >= s);
             return (
-              <div key={s} className={cn('min-h-[128px] border-line p-2', i < 13 && 'border-r', weekend && 'bg-[#fafbfd]')}>
+              <div key={s} className={cn('min-h-[128px] border-line p-2', i < 13 && 'border-r', weekend && 'bg-surface-2')}>
                 <div className={cn('text-[11px] font-semibold uppercase', i === 0 ? 'text-brand-700' : 'text-ink-3')}>{i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
                 <div className="flex items-baseline justify-between">
-                  <span className={cn('font-display text-[17px] font-bold tabular', weekend ? 'text-ink-3' : 'text-navy-900')}>{d.getDate()}</span>
+                  <span className={cn('font-display text-[17px] font-bold tabular', weekend ? 'text-ink-3' : 'text-ink')}>{d.getDate()}</span>
                   <span className="text-[10.5px] text-ink-3 tabular">{Number(adToBs(s)?.slice(8))}</span>
                 </div>
                 {hol.has(s) && <div className="mt-1 truncate rounded-md bg-rose-50 px-1.5 py-0.5 text-[10.5px] font-medium text-rose-700" title={hol.get(s)}>{hol.get(s)}</div>}
@@ -162,7 +162,7 @@ function TwoWeeks() {
                       </button>
                     );
                   })}
-                  {!weekend && off.length > 6 && <span className="grid h-6 place-items-center rounded-full bg-[#eef2f6] px-1.5 text-[10.5px] font-semibold text-ink-2">+{off.length - 6}</span>}
+                  {!weekend && off.length > 6 && <span className="grid h-6 place-items-center rounded-full bg-chip px-1.5 text-[10.5px] font-semibold text-ink-2">+{off.length - 6}</span>}
                 </div>
               </div>
             );
@@ -274,7 +274,7 @@ function EmployeeHome() {
             {bal.map(b => (
               <div key={b.type.id} className="rounded-xl border border-line p-4">
                 <div className="flex items-center gap-2 text-[12.5px] font-medium text-ink-3"><span className="h-2.5 w-2.5 rounded-full" style={{ background: b.type.color }} />{b.type.name}</div>
-                <div className="mt-1.5 font-display text-[26px] leading-none font-bold text-navy-900 tabular">{b.left ?? b.used}<span className="ml-1.5 text-[12px] font-medium text-ink-3">{b.left != null ? `left of ${b.type.annual_allowance}` : 'days taken'}</span></div>
+                <div className="mt-1.5 font-display text-[26px] leading-none font-bold text-ink tabular">{b.left ?? b.used}<span className="ml-1.5 text-[12px] font-medium text-ink-3">{b.left != null ? `left of ${b.type.annual_allowance}` : 'days taken'}</span></div>
                 {b.pending > 0 && <div className="mt-1 text-[12px] text-amber-700">{b.pending} day(s) waiting for approval</div>}
               </div>
             ))}
@@ -343,7 +343,7 @@ function NoticesCard({ notices }: { notices: { id: string; title: string; body: 
         <ul className="divide-y divide-line">
           {notices.map(n => (
             <li key={n.id} className="px-5 py-3">
-              <div className="flex items-center gap-1.5 text-[13.5px] font-semibold text-navy-900">{n.pinned && <Pin className="h-3.5 w-3.5 text-brand-600" />}{n.title}</div>
+              <div className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">{n.pinned && <Pin className="h-3.5 w-3.5 text-brand-600" />}{n.title}</div>
               {n.body && <p className="mt-0.5 line-clamp-2 text-[12.5px] text-ink-2">{n.body}</p>}
               <p className="mt-1 text-[11.5px] text-ink-3">{fmtDate(n.created_at)}</p>
             </li>

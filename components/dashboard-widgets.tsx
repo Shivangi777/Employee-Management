@@ -105,14 +105,14 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
       <div className="grid gap-3 md:grid-cols-2">
         {showClockNudge && (
           <div className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-xs"><Clock className="h-4 w-4" /></span>
-            <div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold text-navy-900">You haven’t clocked in today</div><div className="text-[12px] text-ink-3">Clock in when you start work.</div></div>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-paper text-brand-700 shadow-xs"><Clock className="h-4 w-4" /></span>
+            <div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold text-ink">You haven’t clocked in today</div><div className="text-[12px] text-ink-3">Clock in when you start work.</div></div>
             <Button size="sm" variant="primary" disabled={busy} onClick={() => act('check_in')}><LogIn className="h-3.5 w-3.5" />Clock in</Button>
           </div>
         )}
         {showReportNudge && (
           <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-amber-700 shadow-xs"><FileText className="h-4 w-4" /></span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-paper text-amber-700 shadow-xs"><FileText className="h-4 w-4" /></span>
             <div className="min-w-0 flex-1"><div className="text-[13.5px] font-semibold text-amber-900">End of the week — weekly report due</div><div className="text-[12px] text-amber-800/80">{fmtWeek(monday)} · write it or upload a file.</div></div>
             <Button size="sm" variant="primary" onClick={() => setEditing(true)}><Plus className="h-3.5 w-3.5" />Submit</Button>
           </div>
@@ -133,7 +133,7 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
               <span className="text-[12px] font-semibold tracking-wider text-ink-3 uppercase">{state === 'in' ? 'Working now' : state === 'break' ? 'On a break' : state === 'done' ? 'Done for today' : 'Not clocked in'}</span>
             </div>
             <div>
-              <div className="font-display text-[44px] leading-none font-bold tracking-tight text-navy-900 tabular">
+              <div className="font-display text-[44px] leading-none font-bold tracking-tight text-ink tabular">
                 {state === 'in' || state === 'break' ? stopwatch((hoursBetween(open!.check_in, nowIso) - breakHours(breaks, open!.id, nowIso)) * 3600000)
                   : state === 'done' ? fmtHours(Math.max(0, hoursBetween(todayRec!.check_in, todayRec!.check_out) - breakHours(breaks, todayRec!.id))) : '--:--:--'}
               </div>
@@ -149,30 +149,30 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
               {(state === 'in' || state === 'break') && (
                 <button disabled={busy} onClick={() => setBreakModal(state === 'in' ? 'start' : 'end')}
                   className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-[14px] font-semibold shadow-xs transition disabled:opacity-60',
-                    state === 'break' ? 'bg-amber-500 text-white hover:bg-amber-600' : 'border border-line-strong bg-white text-ink hover:bg-hover')}>
+                    state === 'break' ? 'bg-amber-500 text-white hover:bg-amber-600' : 'border border-line-strong bg-paper text-ink hover:bg-hover')}>
                   {state === 'break' ? <><Play className="h-4 w-4" />Resume</> : <><Coffee className="h-4 w-4" />Start break</>}
                 </button>
               )}
               {(state === 'in' || state === 'break') && <button disabled={busy} onClick={() => act('check_out')} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#dc2626] px-6 text-[15px] font-semibold text-white shadow-lift transition hover:bg-[#b91c1c] disabled:opacity-60"><LogOut className="h-5 w-5" />Clock out</button>}
               {state === 'done' && <div className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600/10 text-[14px] font-semibold text-emerald-700"><CheckCircle2 className="h-5 w-5" />See you tomorrow</div>}
-              <Link href="/attendance" className="inline-flex h-12 items-center rounded-xl border border-line-strong bg-white px-4 text-[13.5px] font-semibold text-ink shadow-xs hover:bg-hover">History</Link>
+              <Link href="/attendance" className="inline-flex h-12 items-center rounded-xl border border-line-strong bg-paper px-4 text-[13.5px] font-semibold text-ink shadow-xs hover:bg-hover">History</Link>
             </div>
           </div>
           {/* week bars */}
           <div className="border-t border-line p-6 sm:border-t-0 sm:border-l">
             <div className="flex items-baseline justify-between">
               <h3 className="text-[14px]">This week</h3>
-              <span className="font-display text-[20px] font-bold text-navy-900 tabular">{fmtHours(weekHours)}</span>
+              <span className="font-display text-[20px] font-bold text-ink tabular">{fmtHours(weekHours)}</span>
             </div>
             <div className="mt-5 flex h-[130px] items-end gap-2">
               {week.map(x => {
                 const off = isWeekend(x.d);
                 return (
                   <div key={x.d} className="flex flex-1 flex-col items-center gap-1.5" title={`${parseDate(x.d).toLocaleDateString('en-US', { weekday: 'long' })}: ${fmtHours(x.hours)}`}>
-                    <div className="relative flex w-full flex-1 items-end overflow-hidden rounded-lg bg-[#eef2f6]">
+                    <div className="relative flex w-full flex-1 items-end overflow-hidden rounded-lg bg-chip">
                       <div className={cn('w-full rounded-lg transition-all', x.live ? 'bg-brand-400' : x.hours ? 'bg-navy-800' : '')} style={{ height: `${(x.hours / max) * 100}%` }} />
                     </div>
-                    <span className={cn('text-[11px] font-semibold', x.d === today ? 'text-navy-900' : off ? 'text-ink-3/60' : 'text-ink-3')}>{parseDate(x.d).toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
+                    <span className={cn('text-[11px] font-semibold', x.d === today ? 'text-ink' : off ? 'text-ink-3/60' : 'text-ink-3')}>{parseDate(x.d).toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
                   </div>
                 );
               })}
@@ -271,9 +271,9 @@ export function TeamWorkPanel() {
       <Card title="Attendance today" icon={CalendarCheck} className="lg:col-span-2" bodyClass="p-0"
         action={<Link href="/attendance" className="text-[12.5px] font-semibold text-brand-700 hover:underline">Open attendance →</Link>}>
         <div className="grid gap-5 p-5 sm:grid-cols-[auto_1fr] sm:items-center">
-          <Ring value={(working.length + finished.length) / expected} size={124} stroke={11} color="#1593b8" track="#eef2f6">
+          <Ring value={(working.length + finished.length) / expected} size={124} stroke={11} color="#1593b8" track="var(--color-chip)">
             <div className="text-center">
-              <div className="font-display text-[28px] leading-none font-bold text-navy-900 tabular">{working.length + finished.length}</div>
+              <div className="font-display text-[28px] leading-none font-bold text-ink tabular">{working.length + finished.length}</div>
               <div className="mt-1 text-[11px] font-medium text-ink-3">of {expected} in</div>
             </div>
           </Ring>
@@ -297,10 +297,10 @@ export function TeamWorkPanel() {
       <Card title="Weekly reports" icon={FileText} bodyClass="p-0" action={<Link href="/reports" className="text-[12.5px] font-semibold text-brand-700 hover:underline">Open →</Link>}>
         <div className="p-5">
           <div className="flex items-baseline justify-between">
-            <span className="font-display text-[30px] leading-none font-bold text-navy-900 tabular">{submitted.size}<span className="ml-1 text-[15px] font-semibold text-ink-3">/ {active.length}</span></span>
+            <span className="font-display text-[30px] leading-none font-bold text-ink tabular">{submitted.size}<span className="ml-1 text-[15px] font-semibold text-ink-3">/ {active.length}</span></span>
             <span className="text-[12px] text-ink-3">{fmtWeek(monday)}</span>
           </div>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#eef2f6]">
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-chip">
             <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-emerald-500 transition-all" style={{ width: `${active.length ? (submitted.size / active.length) * 100 : 0}%` }} />
           </div>
           <p className="mt-2 text-[12px] text-ink-3">{notSubmitted.length ? `${notSubmitted.length} still to submit` : 'Everyone has submitted this week'}</p>
@@ -320,11 +320,11 @@ export function TeamWorkPanel() {
 }
 
 function Tile({ icon: I, label, value, tone }: { icon: React.ComponentType<{ className?: string }>; label: string; value: number; tone: 'brand' | 'emerald' | 'red' | 'amber' | 'slate' }) {
-  const tones = { brand: 'bg-brand-50 text-brand-700', emerald: 'bg-emerald-50 text-emerald-700', red: 'bg-red-50 text-red-700', amber: 'bg-amber-50 text-amber-700', slate: 'bg-[#eef2f6] text-ink-3' };
+  const tones = { brand: 'bg-brand-50 text-brand-700', emerald: 'bg-emerald-50 text-emerald-700', red: 'bg-red-50 text-red-700', amber: 'bg-amber-50 text-amber-700', slate: 'bg-chip text-ink-3' };
   return (
     <div className="rounded-xl border border-line p-3">
       <span className={cn('grid h-7 w-7 place-items-center rounded-lg', tones[tone])}><I className="h-3.5 w-3.5" /></span>
-      <div className="mt-2 font-display text-[22px] leading-none font-bold text-navy-900 tabular">{value}</div>
+      <div className="mt-2 font-display text-[22px] leading-none font-bold text-ink tabular">{value}</div>
       <div className="mt-1 text-[11.5px] text-ink-3">{label}</div>
     </div>
   );

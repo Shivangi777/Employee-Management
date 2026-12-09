@@ -49,7 +49,7 @@ export function ActivityLog() {
                         <span className="font-semibold text-ink">{r.actor_name ?? 'System'}</span>{' '}
                         <span className={cn('font-medium', ACTION_TONE[r.action] ?? 'text-ink-2')}>{r.action}</span>{' '}
                         <span className="text-ink-3">{(ENTITY[r.entity] ?? r.entity).toLowerCase()}</span>{' '}
-                        <span className="font-medium text-navy-900">{r.summary}</span>
+                        <span className="font-medium text-ink">{r.summary}</span>
                         {r.fields?.length ? <div className="mt-0.5 text-[12px] text-ink-3">Changed: {r.fields.map(f => FIELD[f] ?? f.replace(/_/g, ' ')).join(', ')}</div> : null}
                       </div>
                       <span className="shrink-0 text-[12px] text-ink-3" title={fmtDateTime(r.created_at)}>{timeAgo(r.created_at)}</span>

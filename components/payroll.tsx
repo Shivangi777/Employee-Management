@@ -67,13 +67,13 @@ export function Payroll() {
         </>} />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-xs">
+        <div className="flex items-center gap-1 rounded-xl border border-line bg-paper p-1 shadow-xs">
           <IconButton aria-label="Previous month" onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))}><ChevronLeft className="h-4 w-4" /></IconButton>
-          <div className="min-w-[150px] px-2 text-center"><div className="text-[13.5px] font-semibold text-navy-900">{label}</div><div className="text-[11.5px] text-ink-3">{bsLabel}</div></div>
+          <div className="min-w-[150px] px-2 text-center"><div className="text-[13.5px] font-semibold text-ink">{label}</div><div className="text-[11.5px] text-ink-3">{bsLabel}</div></div>
           <IconButton aria-label="Next month" onClick={() => setMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))}><ChevronRight className="h-4 w-4" /></IconButton>
         </div>
         <Tabs value={cat} onChange={setCat} options={[{ value: 'all', label: 'Everyone' }, { value: 'staff', label: 'Staff' }, { value: 'ai_intern', label: 'AI Interns' }]} />
-        <label className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-[13px] text-ink-2 shadow-xs">
+        <label className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-[13px] text-ink-2 shadow-xs">
           <Checkbox checked={adjust} onChange={setAdjust} label="Adjust for unpaid leave and partial months" />Adjust for unpaid leave &amp; partial months
         </label>
       </div>
@@ -83,33 +83,33 @@ export function Payroll() {
           <div className="surface overflow-hidden">
             <div className="thin-scroll overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-[13.5px]">
-                <thead className="border-b border-line bg-[#f8fafc] text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+                <thead className="border-b border-line bg-surface-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
                   <tr><th className="w-10 py-3 pl-5">#</th><th className="px-3 py-3">Name</th><th className="px-3 py-3">Bank</th><th className="px-3 py-3">Account number</th>
                     {adjust && <th className="px-3 py-3 text-right">Unpaid</th>}<th className="py-3 pr-5 pl-3 text-right">{adjust ? 'To pay' : 'CTC'}</th></tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {rows.map((r, i) => (
-                    <tr key={r.e.id} className="hover:bg-[#f8fafc]">
+                    <tr key={r.e.id} className="hover:bg-surface-2">
                       <td className="py-2.5 pl-5 text-ink-3 tabular">{i + 1}</td>
                       <td className="px-3 py-2.5">
                         <Link href={`/people/${r.e.id}`} className="flex items-center gap-2.5">
                           <Avatar name={r.e.full_name} size={28} />
-                          <span className="min-w-0"><span className="block truncate font-medium text-navy-900 hover:underline">{r.e.full_name}</span>
+                          <span className="min-w-0"><span className="block truncate font-medium text-ink hover:underline">{r.e.full_name}</span>
                             <span className="block text-[11.5px] text-ink-3">{r.e.category === 'staff' ? 'Staff' : 'AI Intern'}{r.e.account_holder_name && r.e.account_holder_name.toLowerCase() !== r.e.full_name.toLowerCase() && ` · A/C: ${r.e.account_holder_name}`}</span></span>
                         </Link>
                       </td>
                       <td className="max-w-[200px] truncate px-3 py-2.5 text-ink-2">{r.e.bank_name ?? <span className="text-amber-700">Missing</span>}</td>
                       <td className="px-3 py-2.5">{reveal ? <span className="font-mono text-[13px] tabular">{r.e.account_number ?? <span className="text-amber-700">Missing</span>}</span> : <Secret value={r.e.account_number} />}</td>
                       {adjust && <td className="px-3 py-2.5 text-right tabular">{r.unpaid ? <Tag className="bg-amber-50 text-amber-700">{r.unpaid}d</Tag> : <span className="text-ink-3">—</span>}{r.partial && <Tag className="ml-1 bg-brand-50 text-brand-700" >{r.worked}/{monthDays}</Tag>}</td>}
-                      <td className="py-2.5 pr-5 pl-3 text-right font-semibold whitespace-nowrap text-navy-900 tabular">
+                      <td className="py-2.5 pr-5 pl-3 text-right font-semibold whitespace-nowrap text-ink tabular">
                         {npr(amount(r))}
                         {adjust && amount(r) !== r.ctc && <div className="text-[11.5px] font-normal text-ink-3 line-through">{npr(r.ctc)}</div>}
                       </td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="border-t border-line-strong bg-[#f8fafc]">
-                  <tr><td /><td className="px-3 py-3 font-semibold text-navy-900">Total · {rows.length} people</td><td /><td />{adjust && <td />}<td className="py-3 pr-5 pl-3 text-right font-display text-[16px] font-bold text-navy-900 tabular">{npr(total)}</td></tr>
+                <tfoot className="border-t border-line-strong bg-surface-2">
+                  <tr><td /><td className="px-3 py-3 font-semibold text-ink">Total · {rows.length} people</td><td /><td />{adjust && <td />}<td className="py-3 pr-5 pl-3 text-right font-display text-[16px] font-bold text-ink tabular">{npr(total)}</td></tr>
                 </tfoot>
               </table>
             </div>
@@ -120,7 +120,7 @@ export function Payroll() {
                 {byBank.map(([bank, v]) => (
                   <li key={bank} className="flex items-center justify-between gap-3 px-5 py-2.5 text-[13px]">
                     <span className="min-w-0"><span className="block truncate font-medium text-ink">{bank}</span><span className="text-[12px] text-ink-3">{v.n} transfer{v.n > 1 ? 's' : ''}</span></span>
-                    <span className="font-semibold text-navy-900 tabular">{npr(v.sum, true)}</span>
+                    <span className="font-semibold text-ink tabular">{npr(v.sum, true)}</span>
                   </li>
                 ))}
               </ul>
@@ -130,7 +130,7 @@ export function Payroll() {
                 <b>{missingAcct.length} missing bank details:</b> {missingAcct.map(r => r.e.full_name).join(', ')}.
               </div>
             )}
-            <div className={cn('flex gap-2.5 rounded-2xl border border-line bg-white p-4 text-[12.5px] leading-relaxed text-ink-3')}>
+            <div className={cn('flex gap-2.5 rounded-2xl border border-line bg-paper p-4 text-[12.5px] leading-relaxed text-ink-3')}>
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <p>{adjust
                 ? <>Estimate: CTC × (working days − unpaid leave days) ÷ {monthDays} working days this month. Taxes, CIT and SSF are not deducted — check before paying.</>

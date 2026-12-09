@@ -52,7 +52,7 @@ function MyReports({ employee }: { employee: Employee }) {
               <span className="text-[11.5px] font-semibold tracking-wider text-ink-3 uppercase">This week</span>
               <SubmitChip submitted={!!current} />
             </div>
-            <div className="mt-1 font-display text-[18px] font-bold text-navy-900">{fmtWeek(thisWeek)}</div>
+            <div className="mt-1 font-display text-[18px] font-bold text-ink">{fmtWeek(thisWeek)}</div>
             {current ? (
               <ReportPreview report={current} onOpen={() => setViewing(current)} />
             ) : (
@@ -67,7 +67,7 @@ function MyReports({ employee }: { employee: Employee }) {
                 return (
                   <li key={w} className="flex flex-wrap items-center gap-3 px-5 py-3">
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13.5px] font-medium text-navy-900">{fmtWeek(w)}</div>
+                      <div className="text-[13.5px] font-medium text-ink">{fmtWeek(w)}</div>
                       <div className="text-[12px] text-ink-3">{r ? `Submitted ${fmtDateTime(r.submitted_at)}` : w === thisWeek ? 'Not submitted yet' : 'Missing'}</div>
                     </div>
                     <SubmitChip submitted={!!r} />
@@ -143,9 +143,9 @@ function AdminReports() {
         </>} />
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-xs">
+        <div className="flex items-center gap-1 rounded-xl border border-line bg-paper p-1 shadow-xs">
           <IconButton aria-label="Previous week" onClick={() => setWeek(w => addDays(w, -7))}><ChevronLeft className="h-4 w-4" /></IconButton>
-          <div className="min-w-[200px] px-2 text-center text-[13.5px] font-semibold text-navy-900">{fmtWeek(week)}</div>
+          <div className="min-w-[200px] px-2 text-center text-[13.5px] font-semibold text-ink">{fmtWeek(week)}</div>
           <IconButton aria-label="Next week" disabled={isCurrent} onClick={() => setWeek(w => addDays(w, 7))}><ChevronRight className="h-4 w-4" /></IconButton>
         </div>
         {!isCurrent && <Button size="sm" onClick={() => setWeek(thisWeek)}>This week</Button>}
@@ -170,10 +170,10 @@ function AdminReports() {
                 const r = byEmp.get(e.id)!;
                 return (
                   <li key={e.id}>
-                    <button onClick={() => setViewing(r)} className="flex w-full flex-wrap items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#f8fafc] sm:px-5">
+                    <button onClick={() => setViewing(r)} className="flex w-full flex-wrap items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-2 sm:px-5">
                       <Avatar name={e.full_name} size={34} className="mt-0.5" />
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2"><span className="font-semibold text-navy-900">{e.full_name}</span><Tag>{e.category === 'staff' ? 'Staff' : 'AI Intern'}</Tag></span>
+                        <span className="flex flex-wrap items-center gap-2"><span className="font-semibold text-ink">{e.full_name}</span><Tag>{e.category === 'staff' ? 'Staff' : 'AI Intern'}</Tag></span>
                         {r.body && <span className="mt-0.5 line-clamp-2 block text-[13px] text-ink-2">{r.body}</span>}
                         <span className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
                           <span>Submitted {fmtDateTime(r.submitted_at)}</span>
@@ -195,7 +195,7 @@ function AdminReports() {
                 <li key={e.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                   <Avatar name={e.full_name} size={32} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium text-navy-900">{e.full_name}</div>
+                    <div className="truncate font-medium text-ink">{e.full_name}</div>
                     <div className="truncate text-[12px] text-ink-3">{e.job_title || (e.category === 'staff' ? 'Staff' : 'AI Intern')}</div>
                   </div>
                   <Link href={`/people/${e.id}`} className="text-[12.5px] font-medium text-brand-700 hover:underline">Profile</Link>
@@ -225,7 +225,7 @@ function SubmitChip({ submitted }: { submitted: boolean }) {
 function FileRow({ path, name, size, onOpen }: { path: string; name: string; size?: number | null; onOpen: (path: string, name: string) => void }) {
   return (
     <button type="button" onClick={() => onOpen(path, name)} className="group flex w-full items-center gap-3 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-left hover:bg-hover">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand-700 shadow-xs"><Paperclip className="h-4 w-4" /></span>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-paper text-brand-700 shadow-xs"><Paperclip className="h-4 w-4" /></span>
       <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium text-ink">{name}</span><span className="text-[12px] text-ink-3">{fmtBytes(size)}</span></span>
       <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-700"><Download className="h-3.5 w-3.5" />Download</span>
     </button>

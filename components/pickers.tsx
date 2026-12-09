@@ -13,7 +13,7 @@ const Trigger = ({ ref, variant, empty, disabled, className, children, onClick, 
     onClick={e => { e.stopPropagation(); onClick(); }}
     className={cn('inline-flex min-w-0 items-center gap-1.5 text-left transition-colors disabled:cursor-default',
       variant === 'field' && 'h-9 w-full rounded-lg px-2.5 text-[13.5px] hover:bg-hover',
-      variant === 'chip' && 'h-8 rounded-lg border border-line-strong bg-white px-2.5 text-[12.5px] font-medium shadow-xs hover:border-[#c2cbd7] hover:bg-hover',
+      variant === 'chip' && 'h-8 rounded-lg border border-line-strong bg-paper px-2.5 text-[12.5px] font-medium shadow-xs hover:border-line-hover hover:bg-hover',
       variant === 'cell' && 'h-8 max-w-full rounded-lg px-1.5 text-[13px] hover:bg-hover',
       active && 'bg-hover',
       empty ? 'text-ink-3' : 'text-ink', className)}>
@@ -54,7 +54,7 @@ export function OptionList({ options, selected, onPick, searchable = true, place
           return (
             <button key={o.value || '__none'} data-i={i} role="option" aria-selected={on} type="button" onMouseEnter={() => setHi(i)} onClick={() => choose(i)}
               className={cn('flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] text-ink', hi === i && 'bg-hover')}>
-              {multi && <span className={cn('grid h-4 w-4 place-items-center rounded-[5px] border', on ? 'border-brand-500 bg-brand-500 text-white' : 'border-[#c2cbd7]')}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>}
+              {multi && <span className={cn('grid h-4 w-4 place-items-center rounded-[5px] border', on ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-hover')}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>}
               {o.icon && <span className="grid w-4 shrink-0 place-items-center">{o.icon}</span>}
               <span className="flex-1 truncate">{o.label}</span>
               {o.hint && <span className="text-[11.5px] text-ink-3">{o.hint}</span>}
@@ -240,7 +240,7 @@ export function TimePicker({ value, onChange, placeholder = 'Pick a time', clear
               <div className="grid grid-cols-6 gap-1">{Array.from({ length: 12 }, (_, i) => i * 5).map(mm => <button key={mm} type="button" onClick={() => set(h12, mm, pm)} className={cell(!!value && mm === m)}>{pad(mm)}</button>)}</div>
             </div>
             <div className="grid grid-cols-2 gap-1 rounded-xl bg-hover p-1">
-              {[false, true].map(isPm => <button key={String(isPm)} type="button" onClick={() => set(h12, m, isPm)} className={cn('h-8 rounded-lg text-[12.5px] font-semibold', value && pm === isPm ? 'bg-white text-navy-900 shadow-xs' : 'text-ink-3')}>{isPm ? 'PM' : 'AM'}</button>)}
+              {[false, true].map(isPm => <button key={String(isPm)} type="button" onClick={() => set(h12, m, isPm)} className={cn('h-8 rounded-lg text-[12.5px] font-semibold', value && pm === isPm ? 'bg-paper text-ink shadow-xs' : 'text-ink-3')}>{isPm ? 'PM' : 'AM'}</button>)}
             </div>
           </div>
           <div className="flex items-center justify-between border-t border-line px-3 py-2">

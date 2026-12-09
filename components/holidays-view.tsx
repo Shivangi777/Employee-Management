@@ -37,7 +37,7 @@ export function HolidaysView() {
                   <span><span className="block text-[10.5px] font-semibold uppercase">{d.toLocaleDateString('en-US', { month: 'short' })}</span><span className="block font-display text-[18px] font-bold">{d.getDate()}</span></span>
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-semibold text-navy-900">{h.name}</div>
+                  <div className="truncate text-[14px] font-semibold text-ink">{h.name}</div>
                   <div className="text-[12.5px] text-ink-3">{d.toLocaleDateString('en-US', { weekday: 'long' })} · {fmtBs(adToBs(h.date))} BS{weekend && ' · weekend'}</div>
                 </div>
                 {hr.isAdmin && (

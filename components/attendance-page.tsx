@@ -125,11 +125,11 @@ function MyAttendance({ employee }: { employee: Employee }) {
 
       <div className="surface overflow-hidden">
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-          <span className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', openRec ? 'bg-brand-50 text-brand-700' : done ? 'bg-emerald-50 text-emerald-700' : 'bg-navy-900/5 text-navy-800')}>
+          <span className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', openRec ? 'bg-brand-50 text-brand-700' : done ? 'bg-emerald-50 text-emerald-700' : 'bg-chip text-ink-2')}>
             <Clock className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="font-display text-[18px] font-bold text-navy-900">{headline}</div>
+            <div className="font-display text-[18px] font-bold text-ink">{headline}</div>
             <p className="mt-0.5 text-[13px] text-ink-3 tabular">{loading ? 'Loading…' : sub}</p>
           </div>
           {!done && (
@@ -256,10 +256,10 @@ function AdminAttendance() {
 
       {loading ? <Skeleton className="h-80" /> : tab === 'today' ? (
         <div className="surface overflow-hidden">
-          {!workday && <div className="border-b border-line bg-[#f8fafc] px-5 py-2.5 text-[12.5px] text-ink-3">Today is a weekend or a public holiday — nobody needs to check in.</div>}
+          {!workday && <div className="border-b border-line bg-surface-2 px-5 py-2.5 text-[12.5px] text-ink-3">Today is a weekend or a public holiday — nobody needs to check in.</div>}
           <div className="thin-scroll overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-[13.5px]">
-              <thead className="border-b border-line bg-[#f8fafc] text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+              <thead className="border-b border-line bg-surface-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
                 <tr><th className="py-3 pl-5">Person</th><th className="px-3 py-3">Check in</th><th className="px-3 py-3">Check out</th><th className="px-3 py-3 text-right">Hours</th><th className="py-3 pr-5 pl-3">Status</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -267,11 +267,11 @@ function AdminAttendance() {
                   const hours = rec ? Math.max(0, hoursBetween(rec.check_in, rec.check_out ?? new Date(now).toISOString()) - breakHours(breaks, rec.id, new Date(now).toISOString())) : 0;
                   const onBreak = rec ? isOnBreak(breaks, rec.id) : false;
                   return (
-                    <tr key={e.id} className="hover:bg-[#f8fafc]">
+                    <tr key={e.id} className="hover:bg-surface-2">
                       <td className="py-2.5 pl-5">
                         <Link href={`/people/${e.id}`} className="flex items-center gap-2.5">
                           <Avatar name={e.full_name} size={28} />
-                          <span className="min-w-0"><span className="block truncate font-medium text-navy-900 hover:underline">{e.full_name}</span>
+                          <span className="min-w-0"><span className="block truncate font-medium text-ink hover:underline">{e.full_name}</span>
                             <span className="block text-[11.5px] text-ink-3">{e.category === 'staff' ? 'Staff' : 'AI Intern'}{openEarlier ? ` · still checked in since ${openEarlier.work_date}` : ''}</span></span>
                         </Link>
                       </td>
@@ -299,18 +299,18 @@ function AdminAttendance() {
         <div className="surface overflow-hidden">
           <div className="thin-scroll overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-[13.5px]">
-              <thead className="border-b border-line bg-[#f8fafc] text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+              <thead className="border-b border-line bg-surface-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
                 <tr><th className="py-3 pl-5">Person</th><th className="px-3 py-3 text-right">Present</th><th className="px-3 py-3 text-right">Still in</th><th className="px-3 py-3 text-right">Leave</th><th className="px-3 py-3 text-right">Absent</th><th className="px-3 py-3 text-right">Total hours</th><th className="py-3 pr-5 pl-3 text-right">Avg / day</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {summaries.map(({ e, s }) => (
-                  <tr key={e.id} className="hover:bg-[#f8fafc]">
-                    <td className="py-2.5 pl-5"><Link href={`/people/${e.id}`} className="flex items-center gap-2.5"><Avatar name={e.full_name} size={26} /><span className="font-medium text-navy-900 hover:underline">{e.full_name}</span></Link></td>
+                  <tr key={e.id} className="hover:bg-surface-2">
+                    <td className="py-2.5 pl-5"><Link href={`/people/${e.id}`} className="flex items-center gap-2.5"><Avatar name={e.full_name} size={26} /><span className="font-medium text-ink hover:underline">{e.full_name}</span></Link></td>
                     <td className="px-3 py-2.5 text-right tabular">{s.present}</td>
                     <td className="px-3 py-2.5 text-right tabular text-ink-3">{s.open || '—'}</td>
                     <td className="px-3 py-2.5 text-right tabular">{s.leave || <span className="text-ink-3">—</span>}</td>
                     <td className="px-3 py-2.5 text-right tabular">{s.absent ? <Tag className="bg-red-50 text-red-700">{s.absent}</Tag> : <span className="text-ink-3">—</span>}</td>
-                    <td className="px-3 py-2.5 text-right tabular font-medium text-navy-900">{fmtHours(s.hours)}</td>
+                    <td className="px-3 py-2.5 text-right tabular font-medium text-ink">{fmtHours(s.hours)}</td>
                     <td className="py-2.5 pr-5 pl-3 text-right tabular text-ink-2">{s.daysWithHours ? fmtHours(s.hours / s.daysWithHours) : '—'}</td>
                   </tr>
                 ))}
@@ -428,15 +428,15 @@ function dayRows(args: { employee: Pick<Employee, 'start_date_ad' | 'end_date'>;
 
 function StatusChip({ status }: { status: DayStatus }) {
   const label = status === 'absent' ? 'Not checked in' : status === 'open' ? 'Checked in' : status === 'present' ? 'Done' : status === 'leave' ? 'On leave' : status === 'off' ? 'Off today' : DAY_META[status].label;
-  const cls = status === 'absent' ? DAY_META.absent.cls : status === 'open' ? DAY_META.open.cls : status === 'present' ? DAY_META.present.cls : status === 'leave' ? DAY_META.leave.cls : 'bg-[#eef2f6] text-ink-2';
+  const cls = status === 'absent' ? DAY_META.absent.cls : status === 'open' ? DAY_META.open.cls : status === 'present' ? DAY_META.present.cls : status === 'leave' ? DAY_META.leave.cls : 'bg-chip text-ink-2';
   return <Tag className={cn('h-6 px-2 text-[12px]', cls)}>{label}</Tag>;
 }
 
 function MonthNav({ month, onChange }: { month: Date; onChange: (d: Date) => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-line bg-white p-1 shadow-xs">
+    <div className="flex items-center gap-1 rounded-xl border border-line bg-paper p-1 shadow-xs">
       <IconButton aria-label="Previous month" onClick={() => onChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="h-4 w-4" /></IconButton>
-      <div className="min-w-[150px] px-2 text-center text-[13.5px] font-semibold text-navy-900">{monthLabel(month)}</div>
+      <div className="min-w-[150px] px-2 text-center text-[13.5px] font-semibold text-ink">{monthLabel(month)}</div>
       <IconButton aria-label="Next month" onClick={() => onChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="h-4 w-4" /></IconButton>
     </div>
   );
@@ -453,13 +453,13 @@ function DayTable({ rows }: { rows: DayRow[] }) {
     <div className="surface overflow-hidden">
       <div className="thin-scroll overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-[13.5px]">
-          <thead className="border-b border-line bg-[#f8fafc] text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+          <thead className="border-b border-line bg-surface-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
             <tr><th className="py-3 pl-5">Date</th><th className="px-3 py-3">Check in</th><th className="px-3 py-3">Check out</th><th className="px-3 py-3 text-right">Hours</th><th className="py-3 pr-5 pl-3">Status</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {list.map(r => (
-              <tr key={r.date} className={cn('hover:bg-[#f8fafc]', (r.status === 'off') && 'text-ink-3')}>
-                <td className="py-2.5 pl-5"><span className="font-medium text-navy-900">{parseDate(r.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+              <tr key={r.date} className={cn('hover:bg-surface-2', (r.status === 'off') && 'text-ink-3')}>
+                <td className="py-2.5 pl-5"><span className="font-medium text-ink">{parseDate(r.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
                   {hr.holidaySet.has(r.date) && <span className="ml-2 text-[12px] text-rose-700">{hr.db.holidays.find(h => h.date === r.date)?.name}</span>}</td>
                 <td className="px-3 py-2.5 tabular">{r.record ? fmtTime(r.record.check_in) : '—'}</td>
                 <td className="px-3 py-2.5 tabular">{r.record?.check_out ? fmtTime(r.record.check_out) : r.record ? 'Still in' : '—'}</td>
@@ -500,7 +500,7 @@ function AttendanceCalendar({ month, records, employeeId }: { month: Date; recor
 
   return (
     <div className="surface overflow-hidden">
-      <div className="grid grid-cols-7 border-b border-line bg-[#f8fafc] text-center text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+      <div className="grid grid-cols-7 border-b border-line bg-surface-2 text-center text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => <div key={d} className="py-2">{d}</div>)}
       </div>
       <div className="grid grid-cols-7">
@@ -511,7 +511,7 @@ function AttendanceCalendar({ month, records, employeeId }: { month: Date; recor
           const holiday = hr.db.holidays.find(h => h.date === s);
           const recs = inMonth ? byDate.get(s) ?? [] : [];
           return (
-            <div key={s} className={cn('min-h-[96px] border-line p-1.5 sm:min-h-[118px]', i % 7 !== 6 && 'border-r', i < 35 && 'border-b', (!inMonth || weekend) && 'bg-[#fafbfd]')}>
+            <div key={s} className={cn('min-h-[96px] border-line p-1.5 sm:min-h-[118px]', i % 7 !== 6 && 'border-r', i < 35 && 'border-b', (!inMonth || weekend) && 'bg-surface-2')}>
               <div className="flex items-center justify-between px-1">
                 <span className={cn('grid h-6 min-w-6 place-items-center rounded-full text-[12px] tabular', s === today ? 'bg-navy-800 font-bold text-white' : inMonth ? 'font-medium text-ink' : 'text-ink-3/60')}>{d.getDate()}</span>
                 <span className="text-[10px] text-ink-3 tabular">{Number(adToBs(s)?.slice(8))}</span>
@@ -554,7 +554,7 @@ function TeamCell({ date, today, inCount, leaveCount, headcount, holiday }: { da
   const full = inCount > 0 && absent === 0;
   return (
     <div className="mt-1 space-y-0.5 px-0.5 text-[11px]">
-      <div className={cn('flex items-center justify-between rounded-md px-1.5 py-0.5 font-semibold tabular', inCount ? (full ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-50 text-brand-700') : 'bg-[#eef2f6] text-ink-3')}>
+      <div className={cn('flex items-center justify-between rounded-md px-1.5 py-0.5 font-semibold tabular', inCount ? (full ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-50 text-brand-700') : 'bg-chip text-ink-3')}>
         <span>{inCount}/{headcount}</span><span className="font-medium opacity-80">in</span>
       </div>
       {leaveCount > 0 && <div className="px-1.5 text-amber-700">{leaveCount} on leave</div>}

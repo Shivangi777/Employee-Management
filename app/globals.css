@@ -18,9 +18,14 @@
   --color-brand-600: #0f7799;
   --color-brand-700: #0f5f7c;
 
+  /* surfaces & text — overridden under .dark below; every component reads these, not literal hex */
   --color-canvas: #f4f7fb;
+  --color-paper: #ffffff;      /* "white" cards, modals, inputs — not Tailwind's own white/text-white */
+  --color-surface-2: #f8fafc;  /* table headers, popover footers, subtle stripes */
+  --color-chip: #eef2f6;       /* badge / track / pill backgrounds */
   --color-line: #e3e8ef;
   --color-line-strong: #d3dae4;
+  --color-line-hover: #c2cbd7;
   --color-ink: #0f1d2e;
   --color-ink-2: #4b5768;
   --color-ink-3: #8592a3;
@@ -40,26 +45,54 @@
   @keyframes slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
 
+/* Dark mode: toggled by adding/removing .dark on <html> (see components/theme-toggle.tsx).
+   Every utility above (bg-canvas, bg-paper, bg-chip, text-ink, border-line, …) reads these same
+   variables, so the whole app re-themes without per-component dark: classes. */
+.dark {
+  --color-canvas: #0a141f;
+  --color-paper: #101b29;
+  --color-surface-2: #0d1a28;
+  --color-chip: #16222f;
+  --color-line: #1e2d3f;
+  --color-line-strong: #28394c;
+  --color-line-hover: #37495d;
+  --color-ink: #e9eef5;
+  --color-ink-2: #aab7c6;
+  --color-ink-3: #7c8a9c;
+  --color-hover: #16222f;
+  --color-selected: #102535;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 10px rgb(0 0 0 / 0.28);
+  --shadow-lift: 0 4px 12px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 24px 60px -12px rgb(0 0 0 / 0.6);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px -6px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 64px -16px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}
+
 @layer base {
   html { -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
-  body { @apply bg-canvas text-[14px] text-ink font-sans; }
-  h1, h2, h3, h4 { @apply font-display font-bold tracking-[-0.01em] text-navy-900; }
+  body { @apply bg-canvas text-[14px] text-ink font-sans transition-colors duration-150; }
+  h1, h2, h3, h4 { @apply font-display font-bold tracking-[-0.01em] text-ink; }
   ::selection { background: var(--color-brand-100); }
+  .dark ::selection { background: color-mix(in srgb, var(--color-brand-500) 35%, transparent); }
   :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 1px; border-radius: 4px; }
   button { cursor: pointer; }
 }
 
 @layer components {
-  .surface { @apply rounded-2xl border border-line bg-white shadow-soft; }
+  .surface { @apply rounded-2xl border border-line bg-paper shadow-soft; }
   .input {
-    @apply h-10 w-full rounded-xl border border-line-strong bg-white px-3 text-[14px] text-ink outline-none transition
-      placeholder:text-ink-3 hover:border-[#c2cbd7] focus:border-brand-400 focus:ring-4 focus:ring-brand-100
+    @apply h-10 w-full rounded-xl border border-line-strong bg-paper px-3 text-[14px] text-ink outline-none transition
+      placeholder:text-ink-3 hover:border-line-hover focus:border-brand-400 focus:ring-4 focus:ring-brand-100
       disabled:cursor-not-allowed disabled:bg-canvas;
   }
   textarea.input { @apply h-auto py-2 leading-relaxed; }
   .label { @apply mb-1.5 block text-[11px] font-semibold tracking-wider text-ink-3 uppercase; }
-  .thin-scroll { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
   /* used by the dashboard */
-  .panel { @apply rounded-2xl border border-slate-200/70 bg-white shadow-soft; }
+  .panel { @apply rounded-2xl border border-line bg-paper shadow-soft; }
   .tabular { font-variant-numeric: tabular-nums; }
 }

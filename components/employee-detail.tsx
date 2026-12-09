@@ -36,7 +36,7 @@ export function EmployeeDetail({ id }: { id: string }) {
       <PersonHeader e={e} actions={<>
         <Button onClick={() => shell.applyLeave(e.id)}><CalendarOff className="h-4 w-4" />Add leave</Button>
         <Button variant="primary" onClick={() => setEdit(true)}><Pencil className="h-4 w-4" />Edit</Button>
-        <Menu width={230} trigger={open => <IconButton onClick={open} aria-label="More actions" className="h-10 w-10 border border-line-strong bg-white"><MoreHorizontal className="h-4 w-4" /></IconButton>} items={[
+        <Menu width={230} trigger={open => <IconButton onClick={open} aria-label="More actions" className="h-10 w-10 border border-line-strong bg-paper"><MoreHorizontal className="h-4 w-4" /></IconButton>} items={[
           { label: login ? 'Manage login' : 'Create a login', icon: KeyRound, onClick: () => router.push('/accounts' + (login ? '' : `?new=${e.id}`)) },
           { label: e.status === 'former' ? 'Mark as active again' : 'Mark as former (left)', icon: e.status === 'former' ? UserCheck : UserX, onClick: toggleFormer },
           { divider: true, label: '' },
@@ -54,7 +54,7 @@ export function EmployeeDetail({ id }: { id: string }) {
           <Card title="Portal login" icon={KeyRound}>
             {login ? (
               <div className="text-[13.5px]">
-                <div className="flex items-center justify-between"><span className="font-mono font-semibold text-navy-900">{login.username}</span>
+                <div className="flex items-center justify-between"><span className="font-mono font-semibold text-ink">{login.username}</span>
                   <span className={cn('text-[12px] font-semibold', login.active ? 'text-emerald-700' : 'text-ink-3')}>{login.active ? 'Active' : 'Disabled'}</span></div>
                 <p className="mt-1 text-[12.5px] text-ink-3">{login.role === 'admin' ? 'Administrator' : 'Can see their own profile and apply for leave.'}</p>
                 <Link href="/accounts" className="mt-3 inline-block text-[13px] font-semibold text-brand-700 hover:underline">Reset password or disable →</Link>
@@ -130,7 +130,7 @@ export function PersonInfo({ e, hideSalary }: { e: Employee; hideSalary?: boolea
             {fmtBs(e.start_date_bs ?? adToBs(e.start_date_ad))}
           </Field>
           <Field label="Time with us">{e.start_date_ad && tenure(e.start_date_ad, e.end_date)}</Field>
-          {!hideSalary && <Field label="Salary (CTC / month)"><span className="font-semibold text-navy-900">{e.salary_ctc != null ? npr(e.salary_ctc) : ''}</span></Field>}
+          {!hideSalary && <Field label="Salary (CTC / month)"><span className="font-semibold text-ink">{e.salary_ctc != null ? npr(e.salary_ctc) : ''}</span></Field>}
           {hideSalary && <Field label="Salary (CTC / month)">{e.salary_ctc != null ? npr(e.salary_ctc) : ''}</Field>}
           <Field label="End date">{e.end_date && fmtDate(e.end_date)}</Field>
           <Field label="Employee code">{e.employee_code && <span className="font-mono text-[13px]">{e.employee_code}</span>}</Field>
@@ -165,13 +165,13 @@ export function HistoryCard({ e, editable }: { e: Employee; editable?: boolean }
         <li className="flex gap-4 px-5 py-4">
           <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-500 ring-4 ring-brand-100" />
           <div className="flex-1 text-[13.5px]">
-            <div className="font-semibold text-navy-900">{e.job_title || (e.category === 'staff' ? 'Staff' : 'AI Intern')} <span className="font-normal text-ink-3">· current</span></div>
+            <div className="font-semibold text-ink">{e.job_title || (e.category === 'staff' ? 'Staff' : 'AI Intern')} <span className="font-normal text-ink-3">· current</span></div>
             <div className="text-[12.5px] text-ink-3">{e.start_date_ad ? `From ${fmtDate(e.start_date_ad)}` : 'Start date not set'}{e.salary_ctc != null && ` · ${npr(e.salary_ctc)}`}</div>
           </div>
         </li>
         {rows.map(h => (
           <li key={h.id} className="group flex gap-4 border-t border-line px-5 py-4">
-            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#c2cbd7]" />
+            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-line-hover" />
             <div className="min-w-0 flex-1 text-[13.5px]">
               <div className="font-semibold text-ink">{h.title || (h.category === 'staff' ? 'Staff' : 'AI Intern')}</div>
               <div className="text-[12.5px] text-ink-3">
@@ -230,9 +230,9 @@ export function LeaveSummary({ employeeId }: { employeeId: string }) {
     <Card title={`Leave in ${year}`} icon={CalendarOff} bodyClass="p-0">
       <div className="grid grid-cols-2 gap-px bg-line">
         {bal.map(b => (
-          <div key={b.type.id} className="bg-white px-4 py-3.5">
+          <div key={b.type.id} className="bg-paper px-4 py-3.5">
             <div className="flex items-center gap-1.5 text-[12px] font-medium text-ink-3"><span className="h-2 w-2 rounded-full" style={{ background: b.type.color }} />{b.type.name}</div>
-            <div className="mt-1 font-display text-[20px] font-bold text-navy-900 tabular">{b.left != null ? b.left : b.used}<span className="ml-1 text-[12px] font-medium text-ink-3">{b.left != null ? `left of ${b.type.annual_allowance}` : 'days taken'}</span></div>
+            <div className="mt-1 font-display text-[20px] font-bold text-ink tabular">{b.left != null ? b.left : b.used}<span className="ml-1 text-[12px] font-medium text-ink-3">{b.left != null ? `left of ${b.type.annual_allowance}` : 'days taken'}</span></div>
             {b.pending > 0 && <div className="text-[11.5px] text-amber-700">{b.pending} pending</div>}
           </div>
         ))}

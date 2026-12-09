@@ -64,13 +64,13 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Tabs<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; count?: number }[]; className?: string }) {
   return (
-    <div role="tablist" className={cn('inline-flex max-w-full overflow-x-auto rounded-xl border border-line bg-white p-1 shadow-xs', className)}>
+    <div role="tablist" className={cn('inline-flex max-w-full overflow-x-auto rounded-xl border border-line bg-paper p-1 shadow-xs', className)}>
       {options.map(o => (
         <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
           className={cn('flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition-colors',
             value === o.value ? 'bg-navy-900 text-white' : 'text-ink-2 hover:bg-hover hover:text-ink')}>
           {o.label}
-          {o.count != null && <span className={cn('rounded-full px-1.5 text-[11px] font-bold tabular', value === o.value ? 'bg-white/15' : 'bg-[#eef2f6] text-ink-3')}>{o.count}</span>}
+          {o.count != null && <span className={cn('rounded-full px-1.5 text-[11px] font-bold tabular', value === o.value ? 'bg-white/15' : 'bg-chip text-ink-3')}>{o.count}</span>}
         </button>
       ))}
     </div>
@@ -102,14 +102,14 @@ export function TextField({ label, value, onChange, placeholder, type = 'text', 
 }
 
 export function Stat({ label, value, sub, icon: I, tone = 'brand', onClick }: { label: string; value: React.ReactNode; sub?: React.ReactNode; icon: React.ComponentType<{ className?: string }>; tone?: 'brand' | 'navy' | 'amber' | 'emerald' | 'rose'; onClick?: () => void }) {
-  const tones = { brand: 'bg-brand-50 text-brand-700', navy: 'bg-navy-900/5 text-navy-800', amber: 'bg-amber-50 text-amber-700', emerald: 'bg-emerald-50 text-emerald-700', rose: 'bg-rose-50 text-rose-700' };
+  const tones = { brand: 'bg-brand-50 text-brand-700', navy: 'bg-chip text-ink-2', amber: 'bg-amber-50 text-amber-700', emerald: 'bg-emerald-50 text-emerald-700', rose: 'bg-rose-50 text-rose-700' };
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick} className={cn('surface flex items-start gap-4 p-5 text-left', onClick && 'transition hover:-translate-y-px hover:shadow-lift')}>
       <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-xl', tones[tone])}><I className="h-5 w-5" /></span>
       <span className="min-w-0">
         <span className="block text-[12.5px] font-medium text-ink-3">{label}</span>
-        <span className="mt-0.5 block font-display text-[26px] leading-tight font-bold text-navy-900 tabular">{value}</span>
+        <span className="mt-0.5 block font-display text-[26px] leading-tight font-bold text-ink tabular">{value}</span>
         {sub && <span className="mt-0.5 block text-[12px] text-ink-3">{sub}</span>}
       </span>
     </Tag>

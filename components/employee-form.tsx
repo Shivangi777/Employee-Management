@@ -20,7 +20,7 @@ function Section({ icon: I, title, children, open = true, onToggle }: { icon: Re
       <legend className="sr-only">{title}</legend>
       <button type="button" onClick={onToggle} disabled={!onToggle} className="mb-4 flex w-full items-center gap-2.5 text-left">
         <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-50 text-brand-700"><I className="h-3.5 w-3.5" /></span>
-        <span className="flex-1 font-display text-[14px] font-bold text-navy-900">{title}</span>
+        <span className="flex-1 font-display text-[14px] font-bold text-ink">{title}</span>
         {onToggle && <ChevronDown className={cn('h-4 w-4 text-ink-3 transition-transform', !open && '-rotate-90')} />}
       </button>
       {open && <div className="grid gap-4 sm:grid-cols-2">{children}</div>}
@@ -84,7 +84,7 @@ export function EmployeeForm({ employee, category = 'staff', onClose, onSaved }:
           <TextField label="Full name" required value={f.full_name} onChange={set('full_name')} error={tried ? errors.full_name : null} autoFocus={!employee} />
           <div>
             <span className="label">Type</span>
-            <div className="grid h-10 grid-cols-2 rounded-xl border border-line-strong bg-white p-1">
+            <div className="grid h-10 grid-cols-2 rounded-xl border border-line-strong bg-paper p-1">
               {(['staff', 'ai_intern'] as Category[]).map(c => (
                 <button key={c} type="button" onClick={() => setF(p => ({ ...p, category: c, employee_code: employee ? p.employee_code : nextCode(c) }))}
                   className={cn('rounded-lg text-[13px] font-medium', f.category === c ? 'bg-navy-900 text-white' : 'text-ink-2 hover:bg-hover')}>{c === 'staff' ? 'Staff' : 'AI Intern'}</button>

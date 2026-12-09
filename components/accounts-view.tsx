@@ -68,12 +68,12 @@ export function AccountsView({ canManage, domain }: { canManage: boolean; domain
             {users.map(u => {
               const e = hr.emp(u.employee_id), self = u.id === hr.me.id;
               return (
-                <li key={u.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5', !u.active && 'bg-[#fafbfd]')}>
+                <li key={u.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5', !u.active && 'bg-surface-2')}>
                   <Avatar name={e?.full_name ?? u.display_name} size={36} className={cn(!u.active && 'opacity-50')} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[13.5px] font-semibold text-navy-900">{u.username}</span>
-                      {u.role === 'admin' ? <Badge className="bg-navy-900/5 text-navy-800 ring-navy-800/15"><ShieldCheck className="h-3 w-3" />Admin</Badge> : <Badge className="bg-[#eef2f6] text-ink-2 ring-transparent">Employee</Badge>}
+                      <span className="font-mono text-[13.5px] font-semibold text-ink">{u.username}</span>
+                      {u.role === 'admin' ? <Badge className="bg-chip text-ink-2 ring-line"><ShieldCheck className="h-3 w-3" />Admin</Badge> : <Badge className="bg-chip text-ink-2 ring-transparent">Employee</Badge>}
                       {!u.active && <Badge className="bg-red-50 text-red-700 ring-red-600/15">Disabled</Badge>}
                       {self && <span className="text-[12px] text-ink-3">(you)</span>}
                     </div>

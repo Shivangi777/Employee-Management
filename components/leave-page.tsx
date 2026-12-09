@@ -93,18 +93,18 @@ function LeaveTable({ rows, showPerson, empty }: { rows: LeaveRequest[]; showPer
         {rows.map(l => {
           const e = hr.emp(l.employee_id), t = hr.leaveType(l.leave_type_id);
           return (
-            <li key={l.id} onClick={() => openRow(l.id)} className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-[#f8fafc] sm:px-5">
+            <li key={l.id} onClick={() => openRow(l.id)} className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:px-5">
               {showPerson && (
                 <div className="flex w-full min-w-0 items-center gap-3 sm:w-56">
                   <Avatar name={e?.full_name} size={34} />
-                  <div className="min-w-0"><div className="truncate font-semibold text-navy-900">{e?.full_name ?? 'Unknown'}</div><div className="truncate text-[12px] text-ink-3">{e?.job_title}</div></div>
+                  <div className="min-w-0"><div className="truncate font-semibold text-ink">{e?.full_name ?? 'Unknown'}</div><div className="truncate text-[12px] text-ink-3">{e?.job_title}</div></div>
                 </div>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-ink"><span className="h-2 w-2 rounded-full" style={{ background: t?.color }} />{t?.name}</span>
                   <span className="text-ink-2">{rangeLabel(l.start_date, l.end_date)}</span>
-                  <span className="rounded-md bg-[#eef2f6] px-1.5 text-[11.5px] font-semibold text-ink-2 tabular">{l.half_day ? 'Half day' : `${l.days} day${Number(l.days) === 1 ? '' : 's'}`}</span>
+                  <span className="rounded-md bg-chip px-1.5 text-[11.5px] font-semibold text-ink-2 tabular">{l.half_day ? 'Half day' : `${l.days} day${Number(l.days) === 1 ? '' : 's'}`}</span>
                 </div>
                 <p className="mt-0.5 truncate text-[12.5px] text-ink-3">{l.reason}</p>
               </div>
@@ -165,10 +165,10 @@ function LeaveDetail({ l, onClose }: { l: LeaveRequest; onClose: () => void }) {
       <div className="space-y-4 text-[13.5px]">
         <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3">
           <div>
-            <div className="font-semibold text-navy-900">{rangeLabel(l.start_date, l.end_date)}</div>
+            <div className="font-semibold text-ink">{rangeLabel(l.start_date, l.end_date)}</div>
             <div className="text-[12.5px] text-ink-3">{fmtBs(adToBs(l.start_date))}{l.end_date !== l.start_date && ` → ${fmtBs(adToBs(l.end_date))}`} BS</div>
           </div>
-          <div className="text-right"><div className="font-display text-[22px] font-bold text-navy-900 tabular">{l.days}</div><div className="text-[11.5px] text-ink-3">{l.half_day ? 'half day' : 'working days'}</div></div>
+          <div className="text-right"><div className="font-display text-[22px] font-bold text-ink tabular">{l.days}</div><div className="text-[11.5px] text-ink-3">{l.half_day ? 'half day' : 'working days'}</div></div>
         </div>
         <div className="flex items-center gap-2"><span className="text-ink-3">Status</span><LeaveBadge status={l.status} />{l.reviewed_at && <span className="text-[12px] text-ink-3">by {hr.userName(l.reviewed_by) ?? 'admin'} · {timeAgo(l.reviewed_at)}</span>}</div>
         <div><div className="label">Reason</div><p className="whitespace-pre-wrap text-ink">{l.reason}</p></div>
@@ -202,7 +202,7 @@ export function LeaveCalendar({ onOpen, employeeId }: { onOpen: (id: string) => 
         <IconButton aria-label="Previous month" onClick={() => setView(v => new Date(v.getFullYear(), v.getMonth() - 1, 1))}><ChevronLeft className="h-4 w-4" /></IconButton>
         <IconButton aria-label="Next month" onClick={() => setView(v => new Date(v.getFullYear(), v.getMonth() + 1, 1))}><ChevronRight className="h-4 w-4" /></IconButton>
       </div>
-      <div className="grid grid-cols-7 border-b border-line bg-[#f8fafc] text-center text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+      <div className="grid grid-cols-7 border-b border-line bg-surface-2 text-center text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => <div key={d} className="py-2">{d}</div>)}
       </div>
       <div className="grid grid-cols-7">
@@ -210,7 +210,7 @@ export function LeaveCalendar({ onOpen, employeeId }: { onOpen: (id: string) => 
           const s = iso(d), inMonth = d.getMonth() === view.getMonth(), weekend = d.getDay() === 0 || d.getDay() === 6;
           const todays = leaves.filter(l => l.start_date <= s && l.end_date >= s);
           return (
-            <div key={s} className={cn('min-h-[92px] border-line p-1.5 sm:min-h-[112px]', i % 7 !== 6 && 'border-r', i < 35 && 'border-b', (!inMonth || weekend) && 'bg-[#fafbfd]')}>
+            <div key={s} className={cn('min-h-[92px] border-line p-1.5 sm:min-h-[112px]', i % 7 !== 6 && 'border-r', i < 35 && 'border-b', (!inMonth || weekend) && 'bg-surface-2')}>
               <div className="flex items-center justify-between px-1">
                 <span className={cn('grid h-6 min-w-6 place-items-center rounded-full text-[12px] tabular', s === today ? 'bg-navy-800 font-bold text-white' : inMonth ? 'font-medium text-ink' : 'text-ink-3/60')}>{d.getDate()}</span>
                 <span className="text-[10px] text-ink-3 tabular">{Number(adToBs(s)?.slice(8))}</span>
@@ -262,9 +262,9 @@ function MyLeave() {
         {bal.map(b => (
           <div key={b.type.id} className="surface p-4">
             <div className="flex items-center gap-2 text-[12.5px] font-medium text-ink-3"><span className="h-2.5 w-2.5 rounded-full" style={{ background: b.type.color }} />{b.type.name}</div>
-            <div className="mt-2 font-display text-[28px] leading-none font-bold text-navy-900 tabular">{b.left ?? b.used}</div>
+            <div className="mt-2 font-display text-[28px] leading-none font-bold text-ink tabular">{b.left ?? b.used}</div>
             <div className="mt-1 text-[12px] text-ink-3">{b.left != null ? `days left of ${b.type.annual_allowance}` : 'days taken'}{b.pending ? ` · ${b.pending} pending` : ''}</div>
-            {b.left != null && <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#eef2f6]"><div className="h-full rounded-full" style={{ width: `${Math.min(100, (b.used / Number(b.type.annual_allowance || 1)) * 100)}%`, background: b.type.color }} /></div>}
+            {b.left != null && <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-chip"><div className="h-full rounded-full" style={{ width: `${Math.min(100, (b.used / Number(b.type.annual_allowance || 1)) * 100)}%`, background: b.type.color }} /></div>}
           </div>
         ))}
       </div>

@@ -68,14 +68,14 @@ function MyBilling({ employee }: { employee: Employee }) {
             <ul className="divide-y divide-line">
               {claims.map(c => (
                 <li key={c.id}>
-                  <button onClick={() => setOpen(c)} className="flex w-full flex-wrap items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#f8fafc] sm:px-5">
+                  <button onClick={() => setOpen(c)} className="flex w-full flex-wrap items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-2 sm:px-5">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-navy-900">{c.title}</span>
+                      <span className="block truncate font-semibold text-ink">{c.title}</span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink-3">
                         {c.vendor && <span>{c.vendor} ·</span>}<span>{kindLabel(c.kind)}</span><span>· {cycleLabel(c.billing_cycle)}</span><span>· {fmtDate(c.purchased_on)}</span>
                       </span>
                     </span>
-                    <span className="text-right font-semibold text-navy-900 tabular">{money(c.amount, c.currency)}</span>
+                    <span className="text-right font-semibold text-ink tabular">{money(c.amount, c.currency)}</span>
                     <StatusTag status={c.status} />
                   </button>
                 </li>
@@ -129,18 +129,18 @@ function AdminBilling() {
         <div className="surface overflow-hidden">
           <div className="thin-scroll overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-[13.5px]">
-              <thead className="border-b border-line bg-[#f8fafc] text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+              <thead className="border-b border-line bg-surface-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
                 <tr><th className="py-3 pl-5">Person</th><th className="px-3 py-3">Claim</th><th className="px-3 py-3">Purchased</th><th className="px-3 py-3 text-right">Amount</th><th className="py-3 pr-5 pl-3">Status</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {rows.map(c => {
                   const e = hr.emp(c.employee_id);
                   return (
-                    <tr key={c.id} onClick={() => setOpen(c)} className="cursor-pointer hover:bg-[#f8fafc]">
-                      <td className="py-2.5 pl-5"><span className="flex items-center gap-2.5"><Avatar name={e?.full_name} size={28} /><span className="min-w-0"><span className="block truncate font-medium text-navy-900">{e?.full_name ?? 'Unknown'}</span><Link href={`/people/${c.employee_id}`} onClick={ev => ev.stopPropagation()} className="block text-[11.5px] text-ink-3 hover:text-brand-700 hover:underline">Profile</Link></span></span></td>
+                    <tr key={c.id} onClick={() => setOpen(c)} className="cursor-pointer hover:bg-surface-2">
+                      <td className="py-2.5 pl-5"><span className="flex items-center gap-2.5"><Avatar name={e?.full_name} size={28} /><span className="min-w-0"><span className="block truncate font-medium text-ink">{e?.full_name ?? 'Unknown'}</span><Link href={`/people/${c.employee_id}`} onClick={ev => ev.stopPropagation()} className="block text-[11.5px] text-ink-3 hover:text-brand-700 hover:underline">Profile</Link></span></span></td>
                       <td className="px-3 py-2.5"><span className="block font-medium text-ink">{c.title}</span><span className="text-[12px] text-ink-3">{kindLabel(c.kind)}{c.vendor ? ` · ${c.vendor}` : ''}</span></td>
                       <td className="px-3 py-2.5 text-ink-2">{fmtDate(c.purchased_on)}</td>
-                      <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap text-navy-900 tabular">{money(c.amount, c.currency)}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap text-ink tabular">{money(c.amount, c.currency)}</td>
                       <td className="py-2.5 pr-5 pl-3"><StatusTag status={c.status} /></td>
                     </tr>
                   );
@@ -211,7 +211,7 @@ function ClaimDetail({ claim, name, onChanged, onClose }: { claim: BillingClaim;
       </>}>
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3.5">
-          <div><div className="font-display text-[22px] font-bold text-navy-900 tabular">{money(claim.amount, claim.currency)}</div>
+          <div><div className="font-display text-[22px] font-bold text-ink tabular">{money(claim.amount, claim.currency)}</div>
             <div className="text-[12.5px] text-ink-3">{cycleLabel(claim.billing_cycle)} · {kindLabel(claim.kind)}</div></div>
           <StatusTag status={claim.status} />
         </div>
@@ -224,7 +224,7 @@ function ClaimDetail({ claim, name, onChanged, onClose }: { claim: BillingClaim;
         <div>
           <div className="label">Receipt</div>
           <button type="button" onClick={download} className="flex w-full items-center gap-3 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-left hover:bg-hover">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-brand-700 shadow-xs"><Receipt className="h-4 w-4" /></span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-paper text-brand-700 shadow-xs"><Receipt className="h-4 w-4" /></span>
             <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-medium text-ink">{claim.file_name}</span><span className="text-[12px] text-ink-3">{fmtBytes(claim.file_size)}</span></span>
             <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-700"><Download className="h-3.5 w-3.5" />Download</span>
           </button>

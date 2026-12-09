@@ -12,6 +12,7 @@ import { useHr } from './hr-provider';
 import { Avatar, Button, CategoryBadge, IconButton, Kbd, Menu, Popover, modKey } from './ui';
 import { EmployeeForm } from './employee-form';
 import { ApplyLeave } from './leave-apply';
+import { ThemeToggle } from './theme-toggle';
 import { IDLE_MINUTES } from '@/lib/constants';
 import { cn, fmtDateTime, timeAgo } from '@/lib/utils';
 import type { Category } from '@/lib/types';
@@ -85,7 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ShellCtx.Provider value={shell}>
       <div className="min-h-screen">
-        <aside className={cn('fixed inset-y-0 left-0 z-50 flex w-[256px] flex-col border-r border-line bg-white/95 backdrop-blur-xl transition-transform lg:translate-x-0',
+        <aside className={cn('fixed inset-y-0 left-0 z-50 flex w-[256px] flex-col border-r border-line bg-paper/95 backdrop-blur-xl transition-transform lg:translate-x-0',
           mobileOpen ? 'translate-x-0 shadow-modal' : '-translate-x-full')}>
           <div className="flex h-[72px] items-center justify-between px-5">
             <Link href="/dashboard" className="flex items-center gap-2.5">
@@ -104,7 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     const active = isActive(href);
                     return (
                       <Link key={href} href={href} className={cn('flex h-10 items-center gap-3 rounded-xl px-3 text-[13.5px] font-medium transition-colors',
-                        active ? 'bg-navy-900 text-white shadow-lift' : 'text-ink-2 hover:bg-hover hover:text-navy-900')}>
+                        active ? 'bg-navy-900 text-white shadow-lift' : 'text-ink-2 hover:bg-hover hover:text-ink')}>
                         <I className={cn('h-[18px] w-[18px]', active ? 'text-brand-300' : 'text-ink-3')} />
                         <span className="flex-1">{label}</span>
                         {!!badge && <span className={cn('grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular', active ? 'bg-white/15 text-white' : 'bg-amber-100 text-amber-800')}>{badge}</span>}
@@ -121,7 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button onClick={open} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-hover">
                 <Avatar name={myName} size={34} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13.5px] font-semibold text-navy-900">{myName}</span>
+                  <span className="block truncate text-[13.5px] font-semibold text-ink">{myName}</span>
                   <span className="block truncate text-[11.5px] text-ink-3">{hr.isAdmin ? 'Administrator' : hr.myEmployee?.job_title || 'Team member'}</span>
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 text-ink-3" />
@@ -138,21 +139,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {mobileOpen && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
         <div className="lg:pl-[256px]">
-          <header className="sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur-xl">
+          <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-xl">
             <div className="flex h-[72px] items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
               <IconButton className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><MenuIcon className="h-5 w-5" /></IconButton>
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Global Teams AI</div>
-                <div className="truncate font-display text-[17px] font-bold text-navy-900 sm:text-lg">{flat.find(n => isActive(n.href))?.label ?? (path.startsWith('/profile') ? 'My profile' : 'Staff Portal')}</div>
+                <div className="truncate font-display text-[17px] font-bold text-ink sm:text-lg">{flat.find(n => isActive(n.href))?.label ?? (path.startsWith('/profile') ? 'My profile' : 'Staff Portal')}</div>
               </div>
               <div className="flex-1" />
               {hr.isAdmin && <>
                 <button onClick={() => hr.setPaletteOpen(true)} aria-label="Search people"
-                  className="hidden h-10 w-full max-w-xs items-center gap-2 rounded-xl border border-line bg-[#f6f8fb] px-3 text-[13.5px] text-ink-3 transition-colors hover:border-line-strong hover:bg-white md:flex">
+                  className="hidden h-10 w-full max-w-xs items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 text-[13.5px] text-ink-3 transition-colors hover:border-line-strong hover:bg-paper md:flex">
                   <Search className="h-4 w-4" /><span className="flex-1 text-left">Search people…</span><Kbd>{modKey()} K</Kbd>
                 </button>
                 <IconButton className="md:hidden" onClick={() => hr.setPaletteOpen(true)} aria-label="Search"><Search className="h-4 w-4" /></IconButton>
               </>}
+              <ThemeToggle />
               <NotificationBell />
               {hr.isAdmin
                 ? <Button variant="primary" onClick={() => setAddCat(path.startsWith('/interns') ? 'ai_intern' : 'staff')}><Plus className="h-4 w-4" /><span className="hidden sm:inline">Add person</span></Button>
@@ -220,7 +222,7 @@ function NotificationBell() {
           <h3 className="text-[13.5px]">Notifications</h3>
           <div className="ml-2 flex rounded-md bg-hover p-0.5 text-[12px]">
             {(['all', 'unread'] as const).map(k => (
-              <button key={k} onClick={() => setTab(k)} className={cn('h-6 rounded-[5px] px-2 capitalize', tab === k ? 'bg-white font-medium text-ink shadow-xs' : 'text-ink-3')}>{k}{k === 'unread' && hr.unread ? ` ${hr.unread}` : ''}</button>
+              <button key={k} onClick={() => setTab(k)} className={cn('h-6 rounded-[5px] px-2 capitalize', tab === k ? 'bg-paper font-medium text-ink shadow-xs' : 'text-ink-3')}>{k}{k === 'unread' && hr.unread ? ` ${hr.unread}` : ''}</button>
             ))}
           </div>
           <button disabled={!hr.unread} onClick={() => hr.markRead()} className="ml-auto flex items-center gap-1 text-[12px] text-ink-3 hover:text-ink disabled:opacity-40"><CheckCheck className="h-3.5 w-3.5" />Mark all read</button>
@@ -290,7 +292,7 @@ function CommandPalette({ onAdd }: { onAdd: (c: Category) => void }) {
   let lastGroup = '';
   return createPortal(
     <div className="fixed inset-0 z-[150] flex items-start justify-center bg-navy-950/35 p-4 pt-[14vh] backdrop-blur-[2px]" onMouseDown={e => e.target === e.currentTarget && close()}>
-      <div role="dialog" aria-label="Search" className="w-full max-w-[620px] animate-in overflow-hidden rounded-2xl bg-white shadow-modal"
+      <div role="dialog" aria-label="Search" className="w-full max-w-[620px] animate-in overflow-hidden rounded-2xl bg-paper shadow-modal"
         onKeyDown={e => {
           if (e.key === 'Escape') { e.preventDefault(); close(); }
           if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(items.length - 1, h + 1)); }

@@ -23,7 +23,7 @@ export function SettingsView() {
             <li key={t.id} className={cn('group flex items-center gap-3 px-5 py-3', !t.active && 'opacity-50')}>
               <span className="h-3 w-3 rounded-full" style={{ background: t.color }} />
               <div className="min-w-0 flex-1">
-                <div className="text-[14px] font-semibold text-navy-900">{t.name}{!t.active && <span className="ml-2 text-[12px] font-normal text-ink-3">(turned off)</span>}</div>
+                <div className="text-[14px] font-semibold text-ink">{t.name}{!t.active && <span className="ml-2 text-[12px] font-normal text-ink-3">(turned off)</span>}</div>
                 <div className="text-[12.5px] text-ink-3">{t.annual_allowance != null ? `${t.annual_allowance} days a year` : 'No yearly limit'} · {t.paid ? 'Paid' : 'Unpaid (counted in payroll adjustments)'}</div>
               </div>
               <Menu trigger={open => <IconButton onClick={open} aria-label="Leave type options" className="opacity-60 group-hover:opacity-100"><MoreHorizontal className="h-4 w-4" /></IconButton>} items={[

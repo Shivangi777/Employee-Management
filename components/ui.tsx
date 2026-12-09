@@ -10,7 +10,7 @@ import type { Category, EmpStatus, LeaveStatus } from '@/lib/types';
 /* ---------------- Avatar ---------------- */
 export function Avatar({ name, size = 28, className }: { name?: string | null; size?: number; className?: string }) {
   const s = { width: size, height: size, fontSize: Math.round(size * 0.38) };
-  if (!name) return <span style={s} className={cn('inline-grid shrink-0 place-items-center rounded-full bg-[#e3e8ef] text-ink-3', className)}>?</span>;
+  if (!name) return <span style={s} className={cn('inline-grid shrink-0 place-items-center rounded-full bg-line text-ink-3', className)}>?</span>;
   return (
     <span title={name} style={{ ...s, background: colorFor(name) }}
       className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold tracking-tight text-white select-none', className)}>
@@ -33,11 +33,11 @@ export function LeaveBadge({ status }: { status: LeaveStatus }) {
 }
 export function CategoryBadge({ category }: { category: Category }) {
   return category === 'staff'
-    ? <Badge className="bg-navy-900/5 text-navy-800 ring-navy-800/10">Staff</Badge>
+    ? <Badge className="bg-chip text-ink-2 ring-line">Staff</Badge>
     : <Badge className="bg-brand-50 text-brand-700 ring-brand-600/20">AI Intern</Badge>;
 }
 export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn('inline-flex h-5 items-center rounded-md bg-[#eef2f6] px-1.5 text-[11px] font-semibold whitespace-nowrap text-ink-2', className)}>{children}</span>;
+  return <span className={cn('inline-flex h-5 items-center rounded-md bg-chip px-1.5 text-[11px] font-semibold whitespace-nowrap text-ink-2', className)}>{children}</span>;
 }
 
 /** "⌘" on Mac, "Ctrl" everywhere else (Windows / Linux / Android). */
@@ -47,7 +47,7 @@ export function modKey() {
   return /mac|iphone|ipad|ipod/.test(p) ? '⌘' : 'Ctrl';
 }
 export function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="inline-grid h-[18px] min-w-[18px] place-items-center rounded border border-line bg-white px-1 font-sans text-[10.5px] font-medium text-ink-3">{children}</kbd>;
+  return <kbd className="inline-grid h-[18px] min-w-[18px] place-items-center rounded border border-line bg-paper px-1 font-sans text-[10.5px] font-medium text-ink-3">{children}</kbd>;
 }
 
 /* ---------------- Buttons ---------------- */
@@ -58,7 +58,7 @@ export function Button({ variant = 'secondary', size = 'md', className, type = '
       'inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50',
       size === 'sm' ? 'h-8 px-3 text-[12.5px]' : 'h-10 px-4 text-[13.5px]',
       variant === 'primary' && 'bg-navy-800 text-white shadow-[0_1px_2px_rgb(7_26_44/0.2)] hover:bg-navy-900',
-      variant === 'secondary' && 'border border-line-strong bg-white text-ink shadow-xs hover:bg-hover',
+      variant === 'secondary' && 'border border-line-strong bg-paper text-ink shadow-xs hover:bg-hover',
       variant === 'ghost' && 'text-ink-2 hover:bg-hover hover:text-ink',
       variant === 'danger' && 'bg-[#dc2626] text-white hover:bg-[#b91c1c]',
       className)} />
@@ -74,7 +74,7 @@ export function Checkbox({ checked, indeterminate, onChange, className, label }:
     <button type="button" role="checkbox" aria-checked={indeterminate ? 'mixed' : checked} aria-label={label}
       onClick={e => { e.stopPropagation(); onChange(!checked, e); }}
       className={cn('grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border transition-colors',
-        checked || indeterminate ? 'border-brand-500 bg-brand-500 text-white' : 'border-[#c4c4cb] bg-white hover:border-ink-3', className)}>
+        checked || indeterminate ? 'border-brand-500 bg-brand-500 text-white' : 'border-[#c4c4cb] bg-paper hover:border-ink-3', className)}>
       {indeterminate ? <Minus className="h-3 w-3" strokeWidth={3} /> : checked ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
     </button>
   );
@@ -117,7 +117,7 @@ export function Popover({ anchor, open, onClose, children, width = 240, align = 
   return createPortal(
     <div ref={ref} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}
       style={{ left: pos?.x ?? -9999, top: pos?.y ?? -9999, width: pos?.w }}
-      className={cn('fixed z-[300] animate-in rounded-xl bg-white shadow-pop', className)}>
+      className={cn('fixed z-[300] animate-in rounded-xl bg-paper shadow-pop', className)}>
       {children}
     </div>, document.body);
 }
@@ -159,7 +159,7 @@ export function Modal({ title, subtitle, onClose, children, footer, width = 460,
   useEscape(onClose);
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-navy-950/35 p-4 pt-[10vh] backdrop-blur-[2px]" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }} className="w-full animate-in rounded-2xl bg-white shadow-modal">
+      <div role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }} className="w-full animate-in rounded-2xl bg-paper shadow-modal">
         {!bare && title && (
           <div className="flex items-start gap-3 px-6 pt-5 pb-1">
             <div className="flex-1"><h2 className="text-[17px]">{title}</h2>{subtitle && <p className="mt-0.5 text-[13px] text-ink-3">{subtitle}</p>}</div>
@@ -167,7 +167,7 @@ export function Modal({ title, subtitle, onClose, children, footer, width = 460,
           </div>
         )}
         <div className={bare ? '' : 'px-6 py-4'}>{children}</div>
-        {footer && <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-[#f8fafc] px-6 py-3.5">{footer}</div>}
+        {footer && <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-line bg-surface-2 px-6 py-3.5">{footer}</div>}
       </div>
     </div>, document.body);
 }
@@ -175,7 +175,7 @@ export function Sheet({ onClose, children, width = 720 }: { onClose: () => void;
   useEscape(onClose);
   return createPortal(
     <div className="fixed inset-0 z-[110] flex justify-end bg-navy-950/25" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <aside role="dialog" aria-modal="true" style={{ maxWidth: width }} className="flex h-full w-full animate-slide flex-col border-l border-line bg-white shadow-modal">{children}</aside>
+      <aside role="dialog" aria-modal="true" style={{ maxWidth: width }} className="flex h-full w-full animate-slide flex-col border-l border-line bg-paper shadow-modal">{children}</aside>
     </div>, document.body);
 }
 
@@ -203,7 +203,7 @@ export function EmptyState({ icon: I, title, body, action }: { icon: React.Compo
   );
 }
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-[#ececef]', className)} />;
+  return <div className={cn('animate-pulse rounded-md bg-chip', className)} />;
 }
 export function shade(hex: string, pct: number) {
   const n = parseInt(hex.slice(1), 16);

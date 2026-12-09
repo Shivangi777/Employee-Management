@@ -89,7 +89,7 @@ export function Directory({ category }: { category: Category }) {
           <div className="surface hidden overflow-hidden md:block">
             <div className="thin-scroll overflow-x-auto">
               <table className="w-full min-w-[980px] text-left text-[13.5px]">
-                <thead className="border-b border-line bg-[#f8fafc] text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
+                <thead className="border-b border-line bg-surface-2 text-[11.5px] font-semibold tracking-wide text-ink-3 uppercase">
                   <tr>
                     <th className="py-3 pr-3 pl-5">Name</th>
                     <th className="px-3 py-3">Contact</th>
@@ -105,7 +105,7 @@ export function Directory({ category }: { category: Category }) {
                 </tbody>
               </table>
             </div>
-            <div className="border-t border-line bg-[#f8fafc] px-5 py-2.5 text-[12px] text-ink-3">{rows.length} of {all.length} · Account numbers are hidden until you click the eye.</div>
+            <div className="border-t border-line bg-surface-2 px-5 py-2.5 text-[12px] text-ink-3">{rows.length} of {all.length} · Account numbers are hidden until you click the eye.</div>
           </div>
 
           {/* mobile cards */}
@@ -114,7 +114,7 @@ export function Directory({ category }: { category: Category }) {
               <button key={e.id} onClick={() => router.push('/people/' + e.id)} className="surface flex w-full items-center gap-3 p-4 text-left">
                 <Avatar name={e.full_name} size={40} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold text-navy-900">{e.full_name}</span>
+                  <span className="block truncate font-semibold text-ink">{e.full_name}</span>
                   <span className="block truncate text-[12.5px] text-ink-3">{[e.job_title, isIntern ? e.client_company : e.bank_name].filter(Boolean).join(' · ')}</span>
                   <span className="mt-1 block text-[12.5px] text-ink-2">{npr(e.salary_ctc)} · {fmtPhone(e.phone) || 'No phone'}</span>
                 </span>
@@ -130,12 +130,12 @@ export function Directory({ category }: { category: Category }) {
 
 function Row({ e, intern, onLeave, hasLogin, onOpen }: { e: Employee; intern: boolean; onLeave: boolean; hasLogin: boolean; onOpen: () => void }) {
   return (
-    <tr onClick={onOpen} className="cursor-pointer transition-colors hover:bg-[#f8fafc]">
+    <tr onClick={onOpen} className="cursor-pointer transition-colors hover:bg-surface-2">
       <td className="py-3 pr-3 pl-5">
         <div className="flex items-center gap-3">
           <Avatar name={e.full_name} size={36} />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 font-semibold text-navy-900">
+            <div className="flex items-center gap-1.5 font-semibold text-ink">
               <span className="truncate">{e.full_name}</span>
               {hasLogin && <span title="Has a portal login"><KeyRound className="h-3 w-3 text-brand-500" /></span>}
             </div>
@@ -162,7 +162,7 @@ function Row({ e, intern, onLeave, hasLogin, onOpen }: { e: Employee; intern: bo
         <div className="max-w-[200px] truncate text-[12.5px] text-ink-2">{e.bank_name ?? '—'}</div>
         <Secret value={e.account_number} />
       </td>
-      <td className="px-3 py-3 text-right font-semibold whitespace-nowrap text-navy-900 tabular">{npr(e.salary_ctc)}</td>
+      <td className="px-3 py-3 text-right font-semibold whitespace-nowrap text-ink tabular">{npr(e.salary_ctc)}</td>
       <td className="px-3 py-3 whitespace-nowrap">
         <div>{e.start_date_ad ? fmtDate(e.start_date_ad) : <span className="text-ink-3">—</span>}</div>
         <div className="text-[12px] text-ink-3">{fmtBs(e.start_date_bs ?? adToBs(e.start_date_ad))}{e.start_date_ad && ` · ${tenure(e.start_date_ad, e.end_date)}`}</div>
