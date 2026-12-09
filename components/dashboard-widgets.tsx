@@ -1,16 +1,16 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CalendarCheck, CheckCircle2, Clock, FileText, LogIn, LogOut, Paperclip, Pencil, Plus, Timer } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Coffee, FileText, LogIn, LogOut, Paperclip, Pencil, Play, Plus, Timer } from 'lucide-react';
 import { toast } from 'sonner';
 import { useHr } from './hr-provider';
-import { Avatar, Button, Ring, Skeleton } from './ui';
+import { Avatar, Button, Modal, Ring, Skeleton } from './ui';
 import { Card } from './bits';
 import { ReportEditor } from './reports-page';
 import { getSupabase } from '@/lib/supabase/client';
-import { approvedLeaveDates, isWeekend } from '@/lib/attendance';
+import { approvedLeaveDates, breakHours, isOnBreak, isWeekend } from '@/lib/attendance';
 import { addDays, cn, companyToday, fmtHours, fmtTime, fmtWeek, hoursBetween, parseDate, weekStartOf } from '@/lib/utils';
-import type { Attendance, Employee, WeeklyReport } from '@/lib/types';
+import type { Attendance, AttendanceBreak, Employee, WeeklyReport } from '@/lib/types';
 
 function useTick(ms = 1000) {
   const [now, setNow] = useState(() => Date.now());
@@ -32,10 +32,13 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
   const today = companyToday();
   const monday = weekStartOf(today);
   const [rows, setRows] = useState<Attendance[]>([]);
+  const [breaks, setBreaks] = useState<AttendanceBreak[]>([]);
   const [report, setReport] = useState<WeeklyReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [breakNote, setBreakNote] = useState('');
+  const [breakModal, setBreakModal] = useState<'start' | 'end' | null>(null);
   const now = useTick();
 
   const load = useCallback(async () => {
@@ -43,8 +46,15 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
       sb.from('attendance').select('*').eq('employee_id', employee.id).or(`work_date.gte.${monday},check_out.is.null`).order('check_in'),
       sb.from('weekly_reports').select('*').eq('employee_id', employee.id).eq('week_start', monday).maybeSingle(),
     ]);
-    if (a.error) toast.error(a.error.message); else setRows((a.data ?? []) as Attendance[]);
+    if (a.error) { toast.error(a.error.message); setLoading(false); return; }
+    const recs = (a.data ?? []) as Attendance[];
+    setRows(recs);
     if (!r.error) setReport((r.data as WeeklyReport | null) ?? null);
+    const ids = recs.map(x => x.id);
+    if (ids.length) {
+      const b = await sb.from('attendance_breaks').select('*').in('attendance_id', ids);
+      if (!b.error) setBreaks((b.data ?? []) as AttendanceBreak[]);
+    } else setBreaks([]);
     setLoading(false);
   }, [sb, employee.id, monday]);
   useEffect(() => { load(); }, [load]);
@@ -53,9 +63,12 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
   const todayRec = rows.find(r => r.work_date === today);
   const done = !!todayRec?.check_out;
   const nowIso = new Date(now).toISOString();
+  const onBreak = !!open && isOnBreak(breaks, open.id);
+  const openBreak = open ? breaks.find(b => b.attendance_id === open.id && !b.break_end) : undefined;
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map(d => {
     const r = rows.find(x => x.work_date === d);
-    return { d, hours: r ? hoursBetween(r.check_in, r.check_out ?? (d === today ? nowIso : r.check_in)) : 0, live: !!r && !r.check_out };
+    const hrs = r ? Math.max(0, hoursBetween(r.check_in, r.check_out ?? (d === today ? nowIso : r.check_in)) - breakHours(breaks, r.id, nowIso)) : 0;
+    return { d, hours: hrs, live: !!r && !r.check_out };
   });
   const weekHours = week.reduce((s, x) => s + x.hours, 0);
   const max = Math.max(9, ...week.map(x => x.hours));
@@ -68,10 +81,19 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
     toast.success(kind === 'check_in' ? 'Checked in — have a great day!' : 'Checked out — thanks for today!');
     load();
   };
+  const saveBreak = async () => {
+    setBusy(true);
+    const { error } = await sb.rpc(breakModal === 'start' ? 'start_break' : 'end_break', { p_note: breakNote.trim() || null });
+    setBusy(false);
+    if (error) return toast.error(clean(error.message));
+    toast.success(breakModal === 'start' ? 'Break started' : 'Welcome back!');
+    setBreakNote(''); setBreakModal(null);
+    load();
+  };
 
   if (loading) return <div className="grid gap-5 lg:grid-cols-3"><Skeleton className="h-[260px] rounded-2xl lg:col-span-2" /><Skeleton className="h-[260px] rounded-2xl" /></div>;
 
-  const state = open ? 'in' : done ? 'done' : 'out';
+  const state = onBreak ? 'break' : open ? 'in' : done ? 'done' : 'out';
   const dow = parseDate(today).getDay();                 // 0 Sun … 6 Sat
   const weekEnd = dow === 5 || dow === 6 || dow === 0;   // Friday → Sunday
   const workday = !isWeekend(today) && !hr.holidaySet.has(today);
@@ -105,24 +127,33 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
             state === 'in' ? 'bg-gradient-to-br from-brand-50 to-white' : state === 'done' ? 'bg-gradient-to-br from-emerald-50 to-white' : 'bg-gradient-to-br from-[#f4f7fb] to-white')}>
             <div className="flex items-center gap-2">
               <span className={cn('relative flex h-2.5 w-2.5')}>
-                {state === 'in' && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-60" />}
-                <span className={cn('relative inline-flex h-2.5 w-2.5 rounded-full', state === 'in' ? 'bg-brand-500' : state === 'done' ? 'bg-emerald-500' : 'bg-slate-300')} />
+                {(state === 'in' || state === 'break') && <span className={cn('absolute inline-flex h-full w-full animate-ping rounded-full opacity-60', state === 'break' ? 'bg-amber-400' : 'bg-brand-400')} />}
+                <span className={cn('relative inline-flex h-2.5 w-2.5 rounded-full', state === 'in' ? 'bg-brand-500' : state === 'break' ? 'bg-amber-500' : state === 'done' ? 'bg-emerald-500' : 'bg-slate-300')} />
               </span>
-              <span className="text-[12px] font-semibold tracking-wider text-ink-3 uppercase">{state === 'in' ? 'Working now' : state === 'done' ? 'Done for today' : 'Not clocked in'}</span>
+              <span className="text-[12px] font-semibold tracking-wider text-ink-3 uppercase">{state === 'in' ? 'Working now' : state === 'break' ? 'On a break' : state === 'done' ? 'Done for today' : 'Not clocked in'}</span>
             </div>
             <div>
               <div className="font-display text-[44px] leading-none font-bold tracking-tight text-navy-900 tabular">
-                {state === 'in' ? stopwatch(now - new Date(open!.check_in).getTime()) : state === 'done' ? fmtHours(hoursBetween(todayRec!.check_in, todayRec!.check_out)) : '--:--:--'}
+                {state === 'in' || state === 'break' ? stopwatch((hoursBetween(open!.check_in, nowIso) - breakHours(breaks, open!.id, nowIso)) * 3600000)
+                  : state === 'done' ? fmtHours(Math.max(0, hoursBetween(todayRec!.check_in, todayRec!.check_out) - breakHours(breaks, todayRec!.id))) : '--:--:--'}
               </div>
               <p className="mt-2 text-[13px] text-ink-3">
-                {state === 'in' ? <>Clocked in at <b className="text-ink">{fmtTime(open!.check_in)}</b>{open!.work_date !== today && ' (an earlier day)'}</>
+                {state === 'break' ? <>On break since <b className="text-ink">{fmtTime(openBreak!.break_start)}</b> · worked time shown is paused</>
+                  : state === 'in' ? <>Clocked in at <b className="text-ink">{fmtTime(open!.check_in)}</b>{open!.work_date !== today && ' (an earlier day)'}</>
                   : state === 'done' ? <>{fmtTime(todayRec!.check_in)} → {fmtTime(todayRec!.check_out)}</>
                   : 'Start your day with one tap.'}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               {state === 'out' && <button disabled={busy} onClick={() => act('check_in')} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-navy-800 px-6 text-[15px] font-semibold text-white shadow-lift transition hover:bg-navy-900 disabled:opacity-60"><LogIn className="h-5 w-5" />Clock in</button>}
-              {state === 'in' && <button disabled={busy} onClick={() => act('check_out')} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#dc2626] px-6 text-[15px] font-semibold text-white shadow-lift transition hover:bg-[#b91c1c] disabled:opacity-60"><LogOut className="h-5 w-5" />Clock out</button>}
+              {(state === 'in' || state === 'break') && (
+                <button disabled={busy} onClick={() => setBreakModal(state === 'in' ? 'start' : 'end')}
+                  className={cn('inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-[14px] font-semibold shadow-xs transition disabled:opacity-60',
+                    state === 'break' ? 'bg-amber-500 text-white hover:bg-amber-600' : 'border border-line-strong bg-white text-ink hover:bg-hover')}>
+                  {state === 'break' ? <><Play className="h-4 w-4" />Resume</> : <><Coffee className="h-4 w-4" />Start break</>}
+                </button>
+              )}
+              {(state === 'in' || state === 'break') && <button disabled={busy} onClick={() => act('check_out')} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#dc2626] px-6 text-[15px] font-semibold text-white shadow-lift transition hover:bg-[#b91c1c] disabled:opacity-60"><LogOut className="h-5 w-5" />Clock out</button>}
               {state === 'done' && <div className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600/10 text-[14px] font-semibold text-emerald-700"><CheckCircle2 className="h-5 w-5" />See you tomorrow</div>}
               <Link href="/attendance" className="inline-flex h-12 items-center rounded-xl border border-line-strong bg-white px-4 text-[13.5px] font-semibold text-ink shadow-xs hover:bg-hover">History</Link>
             </div>
@@ -176,6 +207,15 @@ export function MyWorkPanel({ employee }: { employee: Employee }) {
       </section>
 
       {editing && <ReportEditor employeeId={employee.id} weekStart={monday} existing={report ?? undefined} onSaved={load} onClose={() => setEditing(false)} />}
+      {breakModal && (
+        <Modal title={breakModal === 'start' ? 'Start a break' : 'End break'} subtitle={breakModal === 'start' ? 'e.g. lunch — your worked time is paused while on break' : 'Resume your working time'} onClose={() => setBreakModal(null)} width={420}
+          footer={<><Button onClick={() => setBreakModal(null)}>Cancel</Button><Button variant="primary" onClick={saveBreak} disabled={busy}>{busy ? 'Saving…' : breakModal === 'start' ? 'Start break' : 'Resume work'}</Button></>}>
+          <div>
+            <label htmlFor="dash-break-note" className="label">Note (optional)</label>
+            <input id="dash-break-note" autoFocus value={breakNote} maxLength={300} onChange={e => setBreakNote(e.target.value)} className="input" placeholder={breakModal === 'start' ? 'e.g. Lunch' : 'e.g. Back from lunch'} />
+          </div>
+        </Modal>
+      )}
     </div>
     </div>
   );
@@ -189,6 +229,7 @@ export function TeamWorkPanel() {
   const today = companyToday();
   const monday = weekStartOf(today);
   const [rows, setRows] = useState<Attendance[]>([]);
+  const [breaks, setBreaks] = useState<AttendanceBreak[]>([]);
   const [reports, setReports] = useState<WeeklyReport[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -197,7 +238,15 @@ export function TeamWorkPanel() {
       sb.from('attendance').select('*').eq('work_date', today),
       sb.from('weekly_reports').select('id, employee_id, week_start, submitted_at').eq('week_start', monday),
     ]);
-    if (!a.error) setRows((a.data ?? []) as Attendance[]);
+    if (!a.error) {
+      const recs = (a.data ?? []) as Attendance[];
+      setRows(recs);
+      const ids = recs.map(x => x.id);
+      if (ids.length) {
+        const b = await sb.from('attendance_breaks').select('*').in('attendance_id', ids);
+        if (!b.error) setBreaks((b.data ?? []) as AttendanceBreak[]);
+      } else setBreaks([]);
+    }
     if (!r.error) setReports((r.data ?? []) as WeeklyReport[]);
     setLoading(false);
   }, [sb, today, monday]);
@@ -208,6 +257,7 @@ export function TeamWorkPanel() {
   const workday = !isWeekend(today) && !hr.holidaySet.has(today);
   const byEmp = new Map(rows.map(r => [r.employee_id, r]));
   const working = active.filter(e => byEmp.get(e.id) && !byEmp.get(e.id)!.check_out);
+  const onBreak = working.filter(e => isOnBreak(breaks, byEmp.get(e.id)!.id));
   const finished = active.filter(e => byEmp.get(e.id)?.check_out);
   const missing = workday ? active.filter(e => !byEmp.has(e.id) && !onLeave.has(e.id)) : [];
   const expected = Math.max(1, active.length - onLeave.size);
@@ -228,15 +278,17 @@ export function TeamWorkPanel() {
             </div>
           </Ring>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Tile icon={Timer} label="Working now" value={working.length} tone="brand" />
+            <Tile icon={Timer} label="Working now" value={working.length - onBreak.length} tone="brand" />
+            <Tile icon={Coffee} label="On a break" value={onBreak.length} tone="amber" />
             <Tile icon={CheckCircle2} label="Clocked out" value={finished.length} tone="emerald" />
             <Tile icon={Clock} label="Not in yet" value={missing.length} tone={missing.length ? 'red' : 'slate'} />
-            <Tile icon={CalendarCheck} label="On leave" value={onLeave.size} tone="amber" />
           </div>
         </div>
         <div className="grid border-t border-line md:grid-cols-2">
           <PeopleList title="Working now" empty={workday ? 'No one has clocked in yet.' : 'Weekend or holiday.'} people={working}
-            right={e => <span className="text-[12px] text-ink-3 tabular">since {fmtTime(byEmp.get(e.id)!.check_in)}</span>} />
+            right={e => isOnBreak(breaks, byEmp.get(e.id)!.id)
+              ? <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700">On break</span>
+              : <span className="text-[12px] text-ink-3 tabular">since {fmtTime(byEmp.get(e.id)!.check_in)}</span>} />
           <PeopleList title="Not clocked in" empty={workday ? 'Everyone expected is in. 🎉' : 'No one needs to check in today.'} people={missing} className="md:border-l"
             right={() => <span className="h-2 w-2 rounded-full bg-red-400" />} />
         </div>

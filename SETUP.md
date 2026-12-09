@@ -14,9 +14,12 @@ so nothing in the tracker is touched.
 
 ### Already running the portal? Add attendance, weekly reports and billing
 
-Run **`supabase/migrations/002_attendance_reports_billing.sql`** in the SQL Editor (New query → Run).
-It only adds tables, policies and a private file bucket (`portal-files`, 15 MB per file). It does **not**
-drop anything, so existing data is safe. Run it once.
+Run, in order, in the SQL Editor (New query → Run):
+1. `supabase/migrations/002_attendance_reports_billing.sql`
+2. `supabase/migrations/003_manual_attendance.sql`
+3. `supabase/migrations/004_attendance_breaks.sql` (pause / resume for breaks, e.g. the daily lunch hour)
+
+None of them drop anything — only new tables, functions and a private file bucket (`portal-files`, 15 MB per file).
 
 ⚠ `setup_all.sql`, `seed_staff.sql` and `create_logins.sql` contain bank/ID numbers and passwords.
 They are in `.gitignore` — never commit them. Running `schema.sql` again **erases** portal data.

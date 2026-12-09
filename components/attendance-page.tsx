@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, ChevronLeft, ChevronRight, Clock, Download, LogIn, LogOut, Pencil, Plus, Trash2, UserX } from 'lucide-react';
+import { CalendarCheck, ChevronLeft, ChevronRight, Clock, Coffee, Download, LogIn, LogOut, Pencil, Play, Plus, Trash2, UserX } from 'lucide-react';
 import { toast } from 'sonner';
 import { useHr } from './hr-provider';
 import { Avatar, Button, EmptyState, IconButton, Modal, Skeleton, Tag } from './ui';
@@ -9,9 +9,9 @@ import { PageHeader, Stat, Tabs } from './bits';
 import { DatePicker, Picker, TimePicker } from './pickers';
 import { getSupabase } from '@/lib/supabase/client';
 import { COMPANY_TZ } from '@/lib/utils';
-import { DAY_META, approvedLeaveDates, daysBetween, dayStatus, isWeekend, monthSummary, type DayStatus } from '@/lib/attendance';
+import { DAY_META, approvedLeaveDates, breakHours, daysBetween, dayStatus, isOnBreak, isWeekend, monthSummary, type DayStatus } from '@/lib/attendance';
 import { adToBs, cn, companyToday, downloadCsv, fmtBs, fmtHours, fmtTime, hoursBetween, iso, parseDate } from '@/lib/utils';
-import type { Attendance, Employee } from '@/lib/types';
+import type { Attendance, AttendanceBreak, Employee } from '@/lib/types';
 
 const monthBounds = (m: Date) => ({
   first: iso(new Date(m.getFullYear(), m.getMonth(), 1)),
@@ -26,11 +26,12 @@ function useNow(ms = 60000) {
   return now;
 }
 
-/** Records for a month, plus today's rows and any check-in still open from an earlier day. */
+/** Records for a month, plus today's rows, any check-in still open from an earlier day, and their breaks. */
 function useAttendance(first: string, last: string, today: string) {
   const sb = getSupabase();
   const [records, setRecords] = useState<Attendance[]>([]);
   const [todayRows, setTodayRows] = useState<Attendance[]>([]);
+  const [breaks, setBreaks] = useState<AttendanceBreak[]>([]);
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     const [m, t] = await Promise.all([
@@ -38,8 +39,14 @@ function useAttendance(first: string, last: string, today: string) {
       sb.from('attendance').select('*').or(`work_date.eq.${today},check_out.is.null`).order('check_in'),
     ]);
     const err = m.error ?? t.error;
-    if (err) toast.error(err.message);
-    else { setRecords((m.data ?? []) as Attendance[]); setTodayRows((t.data ?? []) as Attendance[]); }
+    if (err) { toast.error(err.message); setLoading(false); return; }
+    const recs = (m.data ?? []) as Attendance[], todays = (t.data ?? []) as Attendance[];
+    setRecords(recs); setTodayRows(todays);
+    const ids = [...new Set([...recs, ...todays].map(r => r.id))];
+    if (ids.length) {
+      const b = await sb.from('attendance_breaks').select('*').in('attendance_id', ids);
+      if (!b.error) setBreaks((b.data ?? []) as AttendanceBreak[]);
+    } else setBreaks([]);
     setLoading(false);
   }, [sb, first, last, today]);
   useEffect(() => { load(); }, [load]);
@@ -48,7 +55,7 @@ function useAttendance(first: string, last: string, today: string) {
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [load]);
-  return { records, todayRows, loading, reload: load };
+  return { records, todayRows, breaks, loading, reload: load };
 }
 
 /* =============================== page =============================== */
@@ -70,14 +77,17 @@ function MyAttendance({ employee }: { employee: Employee }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [manual, setManual] = useState(false);
+  const [breakModal, setBreakModal] = useState<'start' | 'end' | null>(null);
   const { first, last } = monthBounds(month);
-  const { records, todayRows, loading, reload } = useAttendance(first, last, today);
+  const { records, todayRows, breaks, loading, reload } = useAttendance(first, last, today);
 
   const todayRec = todayRows.find(r => r.work_date === today);
   const openRec = todayRows.find(r => !r.check_out);
+  const onBreak = !!openRec && isOnBreak(breaks, openRec.id);
+  const openBreak = openRec ? breaks.find(b => b.attendance_id === openRec.id && !b.break_end) : undefined;
   const leaveDates = useMemo(() => approvedLeaveDates(employee.id, hr.db.leaves), [employee.id, hr.db.leaves]);
-  const summary = monthSummary({ employee, records, leaveDates, holidays: hr.holidaySet, first, last, today });
-  const rows = dayRows({ employee, records, leaveDates, holidays: hr.holidaySet, first, last, today });
+  const summary = monthSummary({ employee, records, leaveDates, holidays: hr.holidaySet, first, last, today, breaks });
+  const rows = dayRows({ employee, records, leaveDates, holidays: hr.holidaySet, first, last, today, breaks });
 
   const act = async (kind: 'check_in' | 'check_out') => {
     setBusy(true);
@@ -88,6 +98,7 @@ function MyAttendance({ employee }: { employee: Employee }) {
     toast.success(kind === 'check_in' ? 'Checked in. Have a good day!' : 'Checked out. Thanks for today!');
     reload();
   };
+  const netHours = (rec: Attendance) => Math.max(0, hoursBetween(rec.check_in, rec.check_out ?? new Date(now).toISOString()) - breakHours(breaks, rec.id, new Date(now).toISOString()));
 
   const exportMine = () => downloadCsv(`my-attendance-${first.slice(0, 7)}.csv`, [
     ['Date (AD)', 'Date (BS)', 'Day', 'Check in', 'Check out', 'Hours', 'Status', 'Note'],
@@ -97,12 +108,14 @@ function MyAttendance({ employee }: { employee: Employee }) {
   ]);
 
   const done = !!todayRec && !!todayRec.check_out;
-  const headline = openRec
+  const headline = onBreak ? 'On a break' : openRec
     ? 'You’re checked in'
     : done ? 'Done for today' : 'Not checked in yet';
-  const sub = openRec
-    ? `Since ${fmtTime(openRec.check_in)} · ${fmtHours(hoursBetween(openRec.check_in, new Date(now).toISOString()))} so far`
-    : done ? `${fmtTime(todayRec!.check_in)} – ${fmtTime(todayRec!.check_out)} · ${fmtHours(hoursBetween(todayRec!.check_in, todayRec!.check_out))}`
+  const sub = onBreak
+    ? `Since ${fmtTime(openBreak!.break_start)} · ${fmtHours(netHours(openRec!))} worked so far`
+    : openRec
+    ? `Since ${fmtTime(openRec.check_in)} · ${fmtHours(netHours(openRec))} so far`
+    : done ? `${fmtTime(todayRec!.check_in)} – ${fmtTime(todayRec!.check_out)} · ${fmtHours(Math.max(0, hoursBetween(todayRec!.check_in, todayRec!.check_out) - breakHours(breaks, todayRec!.id)))}`
     : 'Tap check in when you start work.';
 
   return (
@@ -120,9 +133,14 @@ function MyAttendance({ employee }: { employee: Employee }) {
             <p className="mt-0.5 text-[13px] text-ink-3 tabular">{loading ? 'Loading…' : sub}</p>
           </div>
           {!done && (
-            openRec
-              ? <Button variant="primary" disabled={busy || loading} onClick={() => act('check_out')}><LogOut className="h-4 w-4" />Check out</Button>
-              : <Button variant="primary" disabled={busy || loading} onClick={() => act('check_in')}><LogIn className="h-4 w-4" />Check in</Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {openRec && (onBreak
+                ? <Button disabled={busy || loading} onClick={() => setBreakModal('end')} className="border-brand-300 text-brand-700"><Play className="h-4 w-4" />Resume</Button>
+                : <Button disabled={busy || loading} onClick={() => setBreakModal('start')}><Coffee className="h-4 w-4" />Start break</Button>)}
+              {openRec
+                ? <Button variant="primary" disabled={busy || loading} onClick={() => act('check_out')}><LogOut className="h-4 w-4" />Check out</Button>
+                : <Button variant="primary" disabled={busy || loading} onClick={() => act('check_in')}><LogIn className="h-4 w-4" />Check in</Button>}
+            </div>
           )}
         </div>
         {!done && (
@@ -149,6 +167,7 @@ function MyAttendance({ employee }: { employee: Employee }) {
       </div>
 
       {manual && <ManualTimeModal onSaved={reload} onClose={() => setManual(false)} />}
+      {breakModal && <BreakModal kind={breakModal} onSaved={reload} onClose={() => setBreakModal(null)} />}
 
       {loading ? <Skeleton className="h-96" /> : view === 'calendar'
         ? <AttendanceCalendar month={month} records={records} employeeId={employee.id} />
@@ -170,7 +189,7 @@ function AdminAttendance() {
   const [who, setWho] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ employeeId?: string; date: string; rec?: Attendance } | null>(null);
   const { first, last } = monthBounds(month);
-  const { records, todayRows, loading, reload } = useAttendance(first, last, today);
+  const { records, todayRows, breaks, loading, reload } = useAttendance(first, last, today);
 
   const active = useMemo(() => hr.db.employees.filter(e => e.status !== 'former'), [hr.db.employees]);
   const workday = !isWeekend(today) && !hr.holidaySet.has(today);
@@ -192,8 +211,8 @@ function AdminAttendance() {
 
   const summaries = useMemo(() => active.map(e => ({
     e,
-    s: monthSummary({ employee: e, records: records.filter(r => r.employee_id === e.id), leaveDates: approvedLeaveDates(e.id, hr.db.leaves), holidays: hr.holidaySet, first, last, today }),
-  })), [active, records, hr.db.leaves, hr.holidaySet, first, last, today]);
+    s: monthSummary({ employee: e, records: records.filter(r => r.employee_id === e.id), leaveDates: approvedLeaveDates(e.id, hr.db.leaves), holidays: hr.holidaySet, first, last, today, breaks }),
+  })), [active, records, hr.db.leaves, hr.holidaySet, first, last, today, breaks]);
 
   const exportSummary = () => downloadCsv(`attendance-summary-${first.slice(0, 7)}.csv`, [
     ['Name', 'Employee code', 'Type', 'Days present', 'Checked in (not out yet)', 'Leave days', 'Absent days', 'Total hours', 'Average hours per day'],
@@ -205,7 +224,7 @@ function AdminAttendance() {
     const header = ['Name', 'Employee code', 'Type', 'Date (AD)', 'Date (BS)', 'Day', 'Check in', 'Check out', 'Hours', 'Status', 'Note'];
     const body = active.flatMap(e => dayRows({
       employee: e, records: records.filter(r => r.employee_id === e.id), leaveDates: approvedLeaveDates(e.id, hr.db.leaves),
-      holidays: hr.holidaySet, first, last, today,
+      holidays: hr.holidaySet, first, last, today, breaks,
     }).map(r => [e.full_name, e.employee_code, e.category === 'staff' ? 'Staff' : 'AI Intern', r.date, fmtBs(adToBs(r.date)),
       parseDate(r.date).toLocaleDateString('en-US', { weekday: 'short' }), r.record ? fmtTime(r.record.check_in) : '',
       r.record?.check_out ? fmtTime(r.record.check_out) : '', r.hours ? r.hours.toFixed(2) : '', DAY_META[r.status].label, r.record?.note ?? '']));
@@ -245,7 +264,8 @@ function AdminAttendance() {
               </thead>
               <tbody className="divide-y divide-line">
                 {todayList.map(({ e, rec, openEarlier, status }) => {
-                  const hours = rec ? hoursBetween(rec.check_in, rec.check_out ?? new Date(now).toISOString()) : 0;
+                  const hours = rec ? Math.max(0, hoursBetween(rec.check_in, rec.check_out ?? new Date(now).toISOString()) - breakHours(breaks, rec.id, new Date(now).toISOString())) : 0;
+                  const onBreak = rec ? isOnBreak(breaks, rec.id) : false;
                   return (
                     <tr key={e.id} className="hover:bg-[#f8fafc]">
                       <td className="py-2.5 pl-5">
@@ -260,6 +280,7 @@ function AdminAttendance() {
                       <td className="px-3 py-2.5 text-right tabular text-ink-2">{rec ? fmtHours(hours) : '—'}</td>
                       <td className="py-2.5 pr-5 pl-3">
                         <div className="flex items-center justify-end gap-2">
+                          {onBreak && <Tag className="h-6 bg-amber-50 px-2 text-[12px] text-amber-700">On break</Tag>}
                           <StatusChip status={status} />
                           <IconButton aria-label={`Set times for ${e.full_name}`} onClick={() => setEditing({ employeeId: e.id, date: today, rec })}><Pencil className="h-3.5 w-3.5" /></IconButton>
                         </div>
@@ -394,14 +415,14 @@ function TimeEditor({ initial, onSaved, onClose }: { initial: { employeeId?: str
 
 type DayRow = { date: string; record?: Attendance; status: DayStatus; hours: number };
 
-/** One row per day of the month (up to today) with the status worked out for that person. */
-function dayRows(args: { employee: Pick<Employee, 'start_date_ad' | 'end_date'>; records: Attendance[]; leaveDates: Set<string>; holidays: Set<string>; first: string; last: string; today: string }): DayRow[] {
-  const { employee, records, leaveDates, holidays, first, last, today } = args;
+/** One row per day of the month (up to today) with the status worked out for that person. Pass `breaks` to subtract break time. */
+function dayRows(args: { employee: Pick<Employee, 'start_date_ad' | 'end_date'>; records: Attendance[]; leaveDates: Set<string>; holidays: Set<string>; first: string; last: string; today: string; breaks?: AttendanceBreak[] }): DayRow[] {
+  const { employee, records, leaveDates, holidays, first, last, today, breaks = [] } = args;
   const byDate = new Map(records.map(r => [r.work_date, r]));
   return daysBetween(first, last > today ? today : last).map(date => {
     const record = byDate.get(date);
     const status = dayStatus({ date, today, record, onLeave: leaveDates.has(date), holiday: holidays.has(date), employee });
-    return { date, record, status, hours: record ? hoursBetween(record.check_in, record.check_out) : 0 };
+    return { date, record, status, hours: record ? Math.max(0, hoursBetween(record.check_in, record.check_out) - breakHours(breaks, record.id)) : 0 };
   });
 }
 
@@ -589,6 +610,31 @@ function ManualTimeModal({ onSaved, onClose }: { onSaved: () => void; onClose: (
           <input id="man-note" value={note} maxLength={500} onChange={e => setNote(e.target.value)} className="input" placeholder="e.g. Forgot to check in" />
         </div>
         <p className="text-[12px] text-ink-3">Times are Nepal time. If a day already has a record, ask an admin to change it.</p>
+      </div>
+    </Modal>
+  );
+}
+
+/* =============================== break (pause/resume) =============================== */
+function BreakModal({ kind, onSaved, onClose }: { kind: 'start' | 'end'; onSaved: () => void; onClose: () => void }) {
+  const sb = getSupabase();
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    setSaving(true);
+    const { error } = await sb.rpc(kind === 'start' ? 'start_break' : 'end_break', { p_note: note.trim() || null });
+    setSaving(false);
+    if (error) { toast.error(error.message.replace(/^.*?ERROR:\s*/, '')); return; }
+    toast.success(kind === 'start' ? 'Break started' : 'Welcome back!');
+    onSaved();
+    onClose();
+  };
+  return (
+    <Modal title={kind === 'start' ? 'Start a break' : 'End break'} subtitle={kind === 'start' ? 'e.g. lunch — the clock keeps your worked time separate' : 'Resume your working time'} onClose={onClose} width={420}
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : kind === 'start' ? 'Start break' : 'Resume work'}</Button></>}>
+      <div>
+        <label htmlFor="break-note" className="label">Note (optional)</label>
+        <input id="break-note" autoFocus value={note} maxLength={300} onChange={e => setNote(e.target.value)} className="input" placeholder={kind === 'start' ? 'e.g. Lunch' : 'e.g. Back from lunch'} />
       </div>
     </Modal>
   );

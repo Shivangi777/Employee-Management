@@ -1,4 +1,4 @@
-import type { Attendance, Employee, LeaveRequest } from './types';
+import type { Attendance, AttendanceBreak, Employee, LeaveRequest } from './types';
 import { addDays, hoursBetween, iso, parseDate } from './utils';
 
 /** What a single day means for one person. */
@@ -45,6 +45,14 @@ export function dayStatus(args: {
   return 'absent';
 }
 
+/** Total break time for one attendance day, in hours. A still-open break counts up to `asOf` (default: now). */
+export function breakHours(breaks: AttendanceBreak[], attendanceId: string, asOf = new Date().toISOString()) {
+  return breaks.filter(b => b.attendance_id === attendanceId)
+    .reduce((s, b) => s + hoursBetween(b.break_start, b.break_end ?? asOf), 0);
+}
+export const isOnBreak = (breaks: AttendanceBreak[], attendanceId: string) =>
+  breaks.some(b => b.attendance_id === attendanceId && !b.break_end);
+
 /** Days from `first` to `last` inclusive. */
 export function daysBetween(first: string, last: string) {
   const out: string[] = [];
@@ -61,7 +69,7 @@ export interface MonthSummary {
   daysWithHours: number;
 }
 
-/** Totals for one person over a month, counting only days up to today. */
+/** Totals for one person over a month, counting only days up to today. Pass `breaks` to subtract break time from hours. */
 export function monthSummary(args: {
   employee: Pick<Employee, 'start_date_ad' | 'end_date'>;
   records: Attendance[];
@@ -70,8 +78,9 @@ export function monthSummary(args: {
   first: string;
   last: string;
   today: string;
+  breaks?: AttendanceBreak[];
 }): MonthSummary {
-  const { employee, records, leaveDates, holidays, first, last, today } = args;
+  const { employee, records, leaveDates, holidays, first, last, today, breaks = [] } = args;
   const byDate = new Map(records.map(r => [r.work_date, r]));
   const s: MonthSummary = { present: 0, open: 0, leave: 0, absent: 0, hours: 0, daysWithHours: 0 };
   for (const date of daysBetween(first, last > today ? today : last)) {
@@ -81,7 +90,10 @@ export function monthSummary(args: {
     else if (st === 'open') s.open++;
     else if (st === 'leave') s.leave++;
     else if (st === 'absent') s.absent++;
-    if (record) { s.hours += hoursBetween(record.check_in, record.check_out); if (record.check_out) s.daysWithHours++; }
+    if (record) {
+      s.hours += Math.max(0, hoursBetween(record.check_in, record.check_out) - breakHours(breaks, record.id));
+      if (record.check_out) s.daysWithHours++;
+    }
   }
   return s;
 }

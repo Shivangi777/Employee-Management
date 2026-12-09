@@ -100,6 +100,15 @@ export interface Attendance {
   note: string | null;
 }
 
+export interface AttendanceBreak {
+  id: string;
+  attendance_id: string;
+  employee_id: string;
+  break_start: string;
+  break_end: string | null;   // null = currently on break
+  note: string | null;
+}
+
 export interface WeeklyReport {
   id: string;
   employee_id: string;
