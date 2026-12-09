@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar as CalIcon, Check, ChevronDown, ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-react';
+import { Calendar as CalIcon, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Plus, Search, X } from 'lucide-react';
 import { Popover } from './ui';
 import { adToBs, cn, fmtBs, fmtDate, todayStr } from '@/lib/utils';
 
@@ -189,6 +189,65 @@ export function DatePicker({ value, onChange, placeholder = 'Pick a date', varia
       )}
       <Popover anchor={p.ref} open={p.open} onClose={p.close} width={264}>
         <Calendar value={value} min={min} quick={quick} onPick={d => { onChange(d); p.close(); }} />
+      </Popover>
+    </>
+  );
+}
+
+/* =================== Time picker =================== */
+const pad = (n: number) => String(n).padStart(2, '0');
+/** "13:05" → "1:05 PM" */
+export function fmtClock(v?: string | null) {
+  if (!v) return '';
+  const [h, m] = v.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** Styled time picker (value "HH:MM", 24h). Hours, 5-minute steps, AM/PM, plus quick picks. */
+export function TimePicker({ value, onChange, placeholder = 'Pick a time', clearable, label }: {
+  value?: string | null; onChange: (v: string | null) => void; placeholder?: string; clearable?: boolean; label?: string;
+}) {
+  const p = usePicker();
+  const [h24, m] = value ? value.split(':').map(Number) : [9, 0];
+  const pm = h24 >= 12, h12 = ((h24 + 11) % 12) + 1;
+  const set = (h12v: number, mv: number, pmv: boolean) => onChange(`${pad((h12v % 12) + (pmv ? 12 : 0))}:${pad(mv)}`);
+  const now = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const quick: [string, string][] = [['9:00 AM', '09:00'], ['10:00 AM', '10:00'], ['5:00 PM', '17:00'], ['6:00 PM', '18:00']];
+  const cell = (on: boolean) => cn('grid h-8 place-items-center rounded-lg text-[12.5px] tabular transition-colors', on ? 'bg-navy-800 font-semibold text-white' : 'text-ink hover:bg-hover');
+  return (
+    <>
+      <button ref={p.ref} type="button" aria-label={label ?? placeholder} onClick={p.toggle}
+        className={cn('input flex items-center gap-2 text-left', p.open && 'border-brand-400 ring-4 ring-brand-100', !value && 'text-ink-3')}>
+        <Clock className="h-4 w-4 shrink-0 text-ink-3" />
+        <span className="flex-1 truncate tabular">{value ? fmtClock(value) : placeholder}</span>
+        {clearable && value && <span role="button" aria-label="Clear time" onClick={e => { e.stopPropagation(); onChange(null); }} className="grid h-5 w-5 place-items-center rounded text-ink-3 hover:bg-hover hover:text-ink"><X className="h-3.5 w-3.5" /></span>}
+      </button>
+      <Popover anchor={p.ref} open={p.open} onClose={p.close} width={284}>
+        <div className="select-none">
+          <div className="grid grid-cols-2 gap-1 border-b border-line p-2">
+            <button type="button" onClick={() => { onChange(now()); p.close(); }} className="col-span-2 flex h-7 items-center justify-between rounded-md bg-brand-50 px-2 text-[12.5px] font-medium text-brand-700 hover:bg-brand-100">Now<span className="tabular">{fmtClock(now())}</span></button>
+            {quick.map(([l, v]) => (
+              <button key={v} type="button" onClick={() => { onChange(v); p.close(); }} className={cn('h-7 rounded-md px-2 text-left text-[12.5px] hover:bg-hover', value === v ? 'bg-hover font-medium text-ink' : 'text-ink-2')}>{l}</button>
+            ))}
+          </div>
+          <div className="space-y-3 p-3">
+            <div>
+              <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Hour</div>
+              <div className="grid grid-cols-6 gap-1">{Array.from({ length: 12 }, (_, i) => i + 1).map(h => <button key={h} type="button" onClick={() => set(h, m, pm)} className={cell(!!value && h === h12)}>{h}</button>)}</div>
+            </div>
+            <div>
+              <div className="mb-1.5 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Minute</div>
+              <div className="grid grid-cols-6 gap-1">{Array.from({ length: 12 }, (_, i) => i * 5).map(mm => <button key={mm} type="button" onClick={() => set(h12, mm, pm)} className={cell(!!value && mm === m)}>{pad(mm)}</button>)}</div>
+            </div>
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-hover p-1">
+              {[false, true].map(isPm => <button key={String(isPm)} type="button" onClick={() => set(h12, m, isPm)} className={cn('h-8 rounded-lg text-[12.5px] font-semibold', value && pm === isPm ? 'bg-white text-navy-900 shadow-xs' : 'text-ink-3')}>{isPm ? 'PM' : 'AM'}</button>)}
+            </div>
+          </div>
+          <div className="flex items-center justify-between border-t border-line px-3 py-2">
+            <span className="text-[12px] text-ink-3">{value ? <>Selected <b className="text-ink tabular">{fmtClock(value)}</b></> : 'Nepal time'}</span>
+            <button type="button" onClick={p.close} className="text-[12px] font-semibold text-brand-700 hover:underline">Done</button>
+          </div>
+        </div>
       </Popover>
     </>
   );

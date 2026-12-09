@@ -262,7 +262,7 @@ function ReportViewer({ report, name, onClose, onEdit }: { report: WeeklyReport;
   );
 }
 
-function ReportEditor({ employeeId, weekStart, existing, onSaved, onClose }: { employeeId: string; weekStart: string; existing?: WeeklyReport; onSaved: () => void; onClose: () => void }) {
+export function ReportEditor({ employeeId, weekStart, existing, onSaved, onClose }: { employeeId: string; weekStart: string; existing?: WeeklyReport; onSaved: () => void; onClose: () => void }) {
   const sb = getSupabase();
   const [body, setBody] = useState(existing?.body ?? '');
   const [file, setFile] = useState<File | null>(null);

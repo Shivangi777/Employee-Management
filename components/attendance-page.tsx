@@ -6,11 +6,11 @@ import { toast } from 'sonner';
 import { useHr } from './hr-provider';
 import { Avatar, Button, EmptyState, IconButton, Modal, Skeleton, Tag } from './ui';
 import { PageHeader, Stat, Tabs } from './bits';
-import { DatePicker, Picker } from './pickers';
+import { DatePicker, Picker, TimePicker } from './pickers';
 import { getSupabase } from '@/lib/supabase/client';
 import { COMPANY_TZ } from '@/lib/utils';
 import { DAY_META, approvedLeaveDates, daysBetween, dayStatus, isWeekend, monthSummary, type DayStatus } from '@/lib/attendance';
-import { addDays, adToBs, cn, companyToday, downloadCsv, fmtBs, fmtHours, fmtTime, hoursBetween, iso, parseDate } from '@/lib/utils';
+import { adToBs, cn, companyToday, downloadCsv, fmtBs, fmtHours, fmtTime, hoursBetween, iso, parseDate } from '@/lib/utils';
 import type { Attendance, Employee } from '@/lib/types';
 
 const monthBounds = (m: Date) => ({
@@ -374,12 +374,12 @@ function TimeEditor({ initial, onSaved, onClose }: { initial: { employeeId?: str
           </div>
           <div />
           <div>
-            <label htmlFor="att-in" className="label">Check in</label>
-            <input id="att-in" type="time" value={checkIn} onChange={e => setCheckIn(e.target.value)} className="input tabular" />
+            <label className="label">Check in</label>
+            <TimePicker value={checkIn || null} onChange={v => setCheckIn(v ?? '')} label="Check in" />
           </div>
           <div>
-            <label htmlFor="att-out" className="label">Check out <span className="normal-case tracking-normal text-ink-3">(leave empty if still in)</span></label>
-            <input id="att-out" type="time" value={checkOut} onChange={e => setCheckOut(e.target.value)} className="input tabular" />
+            <label className="label">Check out <span className="normal-case tracking-normal text-ink-3">(leave empty if still in)</span></label>
+            <TimePicker value={checkOut || null} onChange={v => setCheckOut(v ?? '')} label="Check out" clearable placeholder="Not yet" />
           </div>
         </div>
         <div>
@@ -576,12 +576,12 @@ function ManualTimeModal({ onSaved, onClose }: { onSaved: () => void; onClose: (
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="man-in" className="label">Check in</label>
-            <input id="man-in" type="time" value={checkIn} onChange={e => setCheckIn(e.target.value)} className="input tabular" />
+            <label className="label">Check in</label>
+            <TimePicker value={checkIn || null} onChange={v => setCheckIn(v ?? '')} label="Check in" />
           </div>
           <div>
-            <label htmlFor="man-out" className="label">Check out <span className="normal-case tracking-normal text-ink-3">(optional)</span></label>
-            <input id="man-out" type="time" value={checkOut} onChange={e => setCheckOut(e.target.value)} className="input tabular" />
+            <label className="label">Check out <span className="normal-case tracking-normal text-ink-3">(optional)</span></label>
+            <TimePicker value={checkOut || null} onChange={v => setCheckOut(v ?? '')} label="Check out" clearable placeholder="Not yet" />
           </div>
         </div>
         <div>

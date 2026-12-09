@@ -8,6 +8,7 @@ import { useHr } from './hr-provider';
 import { useShell } from './app-shell';
 import { Avatar, Button, LeaveBadge, Skeleton } from './ui';
 import { Card, Stat } from './bits';
+import { MyWorkPanel, TeamWorkPanel } from './dashboard-widgets';
 import { adToBs, cn, fmtBs, fmtDate, greeting, iso, parseDate, rangeLabel, tenure, timeAgo, todayStr } from '@/lib/utils';
 import type { AuditRow, Employee } from '@/lib/types';
 
@@ -71,6 +72,8 @@ function AdminDashboard() {
         {pending.length > 0 && <Link href="/leave"><Pill tone="amber">{pending.length} leave request{pending.length > 1 ? 's' : ''} to review</Pill></Link>}
       </Hero>
 
+      <TeamWorkPanel />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Staff" value={staff.length} sub="current team members" icon={BriefcaseBusiness} tone="navy" onClick={() => router.push('/staff')} />
         <Stat label="AI Interns" value={interns.length} sub={`${new Set(interns.map(e => e.client_company?.trim()).filter(Boolean)).size} client placements`} icon={GraduationCap} onClick={() => router.push('/interns')} />
@@ -122,7 +125,7 @@ function AdminDashboard() {
           <NoticesCard notices={hr.db.notices.slice(0, 2)} />
         </div>
       </div>
-          </div>
+    </div>
   );
 }
 
@@ -258,6 +261,7 @@ function EmployeeHome() {
           {me.working_hours && <Pill>{me.working_hours}{me.working_days ? ` · ${me.working_days}` : ''}</Pill>}
           {me.start_date_ad && <Pill>{tenure(me.start_date_ad)} with us</Pill>}
       </Hero>
+      <MyWorkPanel employee={me} />
       {missing.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-[13.5px] text-amber-900">
           <AlertTriangle className="h-4 w-4" /><span className="flex-1">Your {missing.join(' and ')} {missing.length > 1 ? 'are' : 'is'} missing. Please add {missing.length > 1 ? 'them' : 'it'} so we can reach you.</span>
